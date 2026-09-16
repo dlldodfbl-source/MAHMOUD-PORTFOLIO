@@ -1,0 +1,2319 @@
+/* =========================================================
+   HERO
+========================================================= */
+
+.hero {
+  --bg: #050607;
+  --white: #f2f2ef;
+  --grey: #7b818a;
+  --soft-grey: #aeb5c0;
+  --blue: #a5c7f5;
+
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+
+  padding:
+    125px 0
+    35px;
+
+  background: var(--bg);
+  color: var(--white);
+
+  isolation: isolate;
+}
+
+
+/* =========================================================
+   BACKGROUND
+========================================================= */
+
+.hero-background {
+  position: absolute;
+  inset: 0;
+
+  z-index: -10;
+  overflow: hidden;
+
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      115deg,
+      #040506 0%,
+      #07090c 58%,
+      #05070a 100%
+    );
+}
+
+
+.bg-light {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(130px);
+}
+
+
+.bg-light-left {
+  width: 350px;
+  height: 350px;
+
+  left: -220px;
+  top: 30%;
+
+  background:
+    rgba(95,125,175,.11);
+}
+
+
+.bg-light-photo {
+  width: 520px;
+  height: 520px;
+
+  right: -30px;
+  top: 11%;
+
+  background:
+    rgba(85,125,195,.17);
+
+  animation:
+    backgroundGlow
+    6s ease-in-out infinite;
+}
+
+
+/* =========================================================
+   BACKGROUND LINES
+========================================================= */
+
+.hero-bg-line {
+  position: absolute;
+
+  height: 1px;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(255,255,255,.07),
+      transparent
+    );
+
+  transform-origin: center;
+}
+
+
+.hero-bg-line-one {
+  width: 60%;
+
+  top: 24%;
+  right: -15%;
+
+  transform: rotate(-18deg);
+}
+
+
+.hero-bg-line-two {
+  width: 50%;
+
+  top: 63%;
+  left: -10%;
+
+  transform: rotate(16deg);
+}
+
+
+.hero-bg-line-three {
+  width: 38%;
+
+  bottom: 14%;
+  right: 3%;
+
+  transform: rotate(-8deg);
+}
+
+
+/* =========================================================
+   DOTS
+========================================================= */
+
+.moving-dot {
+  position: absolute;
+
+  width: 4px;
+  height: 4px;
+
+  border-radius: 50%;
+
+  background: #b6d0f6;
+
+  box-shadow:
+    0 0 10px rgba(160,200,255,.6);
+
+  animation:
+    dotFloat 5s ease-in-out infinite;
+}
+
+
+.hero-dot-1 {
+  left: 14%;
+  top: 31%;
+}
+
+
+.hero-dot-2 {
+  left: 48%;
+  bottom: 22%;
+
+  animation-delay: 1.4s;
+}
+
+
+.hero-dot-3 {
+  right: 10%;
+  top: 22%;
+
+  animation-delay: 2.3s;
+}
+
+
+/* =========================================================
+   GRAIN
+========================================================= */
+
+.hero-grain {
+  position: absolute;
+  inset: 0;
+
+  opacity: .022;
+
+  background-image:
+    radial-gradient(
+      rgba(255,255,255,.7) .5px,
+      transparent .5px
+    );
+
+  background-size: 8px 8px;
+}
+
+
+/* =========================================================
+   META
+========================================================= */
+
+.hero-meta {
+  width:
+    min(
+      1260px,
+      calc(100% - 60px)
+    );
+
+  margin: 0 auto;
+
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  color: #686f7a;
+
+  font-size: 7px;
+  font-weight: 700;
+
+  letter-spacing: 2.3px;
+
+  opacity: 0;
+
+  transform:
+    translateY(-12px);
+
+  animation:
+    metaAppear .7s ease forwards;
+}
+
+
+.hero-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+
+.status-dot {
+  width: 5px;
+  height: 5px;
+
+  border-radius: 50%;
+
+  background: #b3cff5;
+
+  box-shadow:
+    0 0 8px rgba(170,205,255,.65);
+
+  animation:
+    statusPulse 1.7s infinite;
+}
+
+
+/* =========================================================
+   MAIN
+========================================================= */
+
+.hero-container {
+  width:
+    min(
+      1260px,
+      calc(100% - 60px)
+    );
+
+  min-height:
+    calc(100svh - 200px);
+
+  margin: 0 auto;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, .9fr)
+    minmax(500px, 1.1fr);
+
+  gap:
+    clamp(20px, 3vw, 55px);
+
+  align-items: center;
+
+  transition:
+    grid-template-columns
+    1s cubic-bezier(.16,1,.3,1),
+    gap
+    1s cubic-bezier(.16,1,.3,1);
+}
+
+
+/* =========================================================
+   LEFT
+========================================================= */
+
+.hero-content {
+  position: relative;
+  z-index: 20;
+
+  min-width: 0;
+
+  padding-top: 15px;
+
+  transition:
+    transform
+    1s cubic-bezier(.16,1,.3,1);
+}
+
+
+.hero-intro-label {
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+
+  margin-bottom: 22px;
+
+  color: #6f7681;
+
+  font-size: 7px;
+  font-weight: 700;
+
+  letter-spacing: 2.8px;
+
+  opacity: 0;
+
+  transform:
+    translateX(-25px);
+
+  animation:
+    contentFromLeft
+    .8s cubic-bezier(.16,1,.3,1)
+    forwards;
+
+  animation-delay: .15s;
+}
+
+
+.hero-intro-label span {
+  color: #adb8c8;
+}
+
+
+/* =========================================================
+   TITLE
+========================================================= */
+
+.hero-title {
+  margin: 0;
+
+  line-height: .82;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  white-space: nowrap;
+}
+
+
+.hero-title span {
+  display: block;
+
+  transition:
+    font-size
+    .95s cubic-bezier(.16,1,.3,1),
+
+    letter-spacing
+    .95s cubic-bezier(.16,1,.3,1),
+
+    margin
+    .95s cubic-bezier(.16,1,.3,1);
+}
+
+
+.title-small {
+  color: #8e959f;
+
+  font-size:
+    clamp(
+      46px,
+      4.7vw,
+      74px
+    );
+
+  font-weight: 300;
+
+  letter-spacing: -4px;
+
+  opacity: 0;
+
+  transform:
+    translateY(28px);
+
+  filter: blur(8px);
+
+  animation:
+    titleReveal
+    .9s cubic-bezier(.16,1,.3,1)
+    forwards;
+
+  animation-delay: .25s;
+}
+
+
+.title-big {
+  margin-top: 8px;
+
+  font-size:
+    clamp(
+      78px,
+      7.4vw,
+      122px
+    );
+
+  font-weight: 900;
+
+  letter-spacing: -8px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #ffffff,
+      #e5e7e9 55%,
+      #9ca7b8
+    );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  color: transparent;
+
+  opacity: 0;
+
+  transform:
+    translateX(-60px);
+
+  animation:
+    titleBigReveal
+    1s cubic-bezier(.16,1,.3,1)
+    forwards;
+
+  animation-delay: .4s;
+}
+
+
+/* =========================================================
+   DESCRIPTION
+========================================================= */
+
+.hero-description-row {
+  margin-top: 31px;
+
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 15px;
+
+  opacity: 0;
+
+  transform:
+    translateY(15px);
+
+  animation:
+    fadeUp .7s ease forwards;
+
+  animation-delay: .65s;
+
+  transition:
+    margin
+    .9s cubic-bezier(.16,1,.3,1);
+}
+
+
+.description-line {
+  width: 32px;
+  height: 1px;
+
+  margin-top: 10px;
+
+  flex-shrink: 0;
+
+  background:
+    linear-gradient(
+      90deg,
+      #879bb7,
+      transparent
+    );
+}
+
+
+.hero-description-row p {
+  max-width: 410px;
+
+  color: #737b87;
+
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+
+/* =========================================================
+   EMPTY MINI AREA
+========================================================= */
+
+.hero-mini-info {
+  margin-top: 38px;
+
+  display: flex;
+  gap: 35px;
+
+  opacity: 0;
+
+  transform:
+    translateY(18px);
+
+  animation:
+    fadeUp .8s ease forwards;
+
+  animation-delay: .8s;
+}
+
+
+/* =========================================================
+   PHOTO UP - DESKTOP
+========================================================= */
+
+.hero.photo-up
+.hero-container {
+  grid-template-columns:
+    minmax(300px, .78fr)
+    minmax(420px, 1.22fr);
+
+  gap: 20px;
+}
+
+
+.hero.photo-up
+.hero-content {
+  transform:
+    translate(-20px, -55px);
+}
+
+
+.hero.photo-up
+.hero-title {
+  flex-direction: row;
+
+  align-items: baseline;
+
+  gap: 14px;
+
+  line-height: 1;
+}
+
+
+.hero.photo-up
+.title-small,
+.hero.photo-up
+.title-big {
+  font-size:
+    clamp(
+      31px,
+      3vw,
+      48px
+    );
+
+  letter-spacing: -2.5px;
+}
+
+
+.hero.photo-up
+.title-big {
+  margin-top: 0;
+}
+
+
+.hero.photo-up
+.hero-description-row {
+  margin-top: 20px;
+}
+
+
+/* =========================================================
+   VISUAL
+========================================================= */
+
+.hero-visual {
+  position: relative;
+
+  width: 100%;
+
+  min-width: 0;
+
+  min-height: 620px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* =========================================================
+   SOLAR SYSTEM
+========================================================= */
+
+.solar-system {
+  position: relative;
+
+  width: 100%;
+  min-height: 620px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  transform:
+    translate3d(0, 0, 0)
+    scale(1);
+
+  transform-origin:
+    center center;
+
+  transition:
+    transform
+    1.1s cubic-bezier(.16,1,.3,1);
+
+  will-change:
+    transform;
+}
+
+
+.hero.photo-up
+.solar-system {
+  transform:
+    translate3d(0, -120px, 0)
+    scale(.82);
+}
+
+
+/* =========================================================
+   LIGHT
+========================================================= */
+
+.photo-light {
+  position: absolute;
+
+  width: 390px;
+  height: 390px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(91,137,210,.22);
+
+  filter: blur(105px);
+
+  animation:
+    photoGlow 5s ease-in-out infinite;
+}
+
+
+/* =========================================================
+   BIG DECORATIONS
+========================================================= */
+
+.visual-number {
+  position: absolute;
+
+  top: 10px;
+  right: 3px;
+
+  color: transparent;
+
+  -webkit-text-stroke:
+    1px rgba(255,255,255,.075);
+
+  font-size: 105px;
+  font-weight: 900;
+
+  letter-spacing: -8px;
+
+  user-select: none;
+}
+
+
+.visual-word {
+  position: absolute;
+
+  left: 3%;
+  bottom: 3%;
+
+  color: transparent;
+
+  -webkit-text-stroke:
+    1px rgba(165,190,225,.06);
+
+  font-size: 170px;
+  font-weight: 900;
+
+  letter-spacing: -15px;
+
+  user-select: none;
+}
+
+
+/* =========================================================
+   RINGS
+========================================================= */
+
+.orbit-background-ring {
+  position: absolute;
+
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+
+.orbit-bg-one {
+  width: 520px;
+  height: 520px;
+
+  border:
+    1px solid rgba(160,190,235,.05);
+}
+
+
+.orbit-bg-two {
+  width: 410px;
+  height: 410px;
+
+  border:
+    1px dashed rgba(160,190,235,.055);
+}
+
+
+/* =========================================================
+   TECH ORBITS
+========================================================= */
+
+.tech-orbit {
+  position: absolute;
+
+  left: 50%;
+  top: 50%;
+
+  border-radius: 50%;
+
+  pointer-events: none;
+
+  will-change: transform;
+
+  opacity: 0;
+
+  scale: .92;
+}
+
+
+.tech-orbit-outer {
+  width: 520px;
+  height: 520px;
+
+  margin-left: -260px;
+  margin-top: -260px;
+
+  --orbit-radius: 260px;
+
+  animation:
+    orbitReveal
+    .8s ease forwards .65s,
+
+    orbitOuterRotate
+    22s linear infinite 1.45s;
+}
+
+
+.tech-orbit-inner {
+  width: 410px;
+  height: 410px;
+
+  margin-left: -205px;
+  margin-top: -205px;
+
+  --orbit-radius: 205px;
+
+  animation:
+    orbitReveal
+    .8s ease forwards .85s,
+
+    orbitInnerRotate
+    16s linear infinite 1.65s;
+}
+
+
+/* =========================================================
+   NODE
+========================================================= */
+
+.tech-node {
+  position: absolute;
+
+  left: 50%;
+  top: 50%;
+
+  width: 0;
+  height: 0;
+
+  transform:
+    rotate(var(--angle))
+    translateX(var(--orbit-radius))
+    rotate(var(--counter-angle));
+}
+
+
+/* =========================================================
+   BUBBLE
+========================================================= */
+
+.tech-bubble {
+  position: absolute;
+
+  left: 0;
+  top: 0;
+
+  width: 64px;
+  height: 64px;
+
+  margin: -32px;
+
+  border-radius: 50%;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
+
+  background:
+    radial-gradient(
+      circle at 35% 25%,
+      rgba(255,255,255,.085),
+      rgba(10,14,19,.76) 62%
+    );
+
+  border:
+    1px solid rgba(185,210,245,.13);
+
+  box-shadow:
+    0 12px 30px rgba(0,0,0,.32),
+    inset 0 1px 0 rgba(255,255,255,.06),
+    0 0 20px rgba(90,140,215,.07);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  pointer-events: auto;
+}
+
+
+.tech-bubble-outer {
+  animation:
+    outerCounterRotate
+    22s linear infinite 1.45s;
+}
+
+
+.tech-bubble-inner {
+  width: 58px;
+  height: 58px;
+
+  margin: -29px;
+
+  animation:
+    innerCounterRotate
+    16s linear infinite 1.65s;
+}
+
+
+/* =========================================================
+   AURA
+========================================================= */
+
+.tech-bubble-aura {
+  position: absolute;
+
+  inset: -6px;
+
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(155,195,250,.15),
+      transparent 67%
+    );
+
+  filter: blur(7px);
+
+  opacity: .35;
+
+  animation:
+    techBreathe
+    2.8s ease-in-out infinite;
+}
+
+
+/* =========================================================
+   ICON
+========================================================= */
+
+.tech-icon {
+  position: relative;
+
+  z-index: 2;
+
+  display: flex;
+
+  color: #b3cdf0;
+
+  font-size: 19px;
+
+  filter:
+    drop-shadow(
+      0 0 7px
+      rgba(160,200,255,.2)
+    );
+
+  animation:
+    iconBreathe
+    2.8s ease-in-out infinite;
+}
+
+
+.tech-bubble small {
+  position: relative;
+
+  z-index: 2;
+
+  color: #9ba7b7;
+
+  font-size: 5.5px;
+  font-weight: 900;
+
+  letter-spacing: 1.1px;
+}
+
+
+/* =========================================================
+   PHOTO SYSTEM
+========================================================= */
+
+.photo-system {
+  position: relative;
+
+  z-index: 10;
+
+  width: 290px;
+  height: 290px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  opacity: 0;
+
+  transform:
+    translateY(-28px)
+    scale(.9);
+
+  animation:
+    photoSystemReveal
+    1.15s
+    cubic-bezier(.16,1,.3,1)
+    forwards;
+
+  animation-delay: .25s;
+}
+
+
+/* =========================================================
+   PHOTO
+========================================================= */
+
+.photo-container {
+  position: relative;
+
+  z-index: 6;
+
+  width: 270px;
+  height: 270px;
+
+  overflow: hidden;
+
+  border-radius: 50%;
+
+  background: #0c0f13;
+
+  border:
+    1px solid rgba(255,255,255,.1);
+
+  box-shadow:
+    0 32px 90px rgba(0,0,0,.55),
+    0 0 70px rgba(100,150,230,.1);
+}
+
+
+.photo-border {
+  position: absolute;
+
+  inset: 9px;
+
+  z-index: 10;
+
+  border:
+    1px solid rgba(255,255,255,.12);
+
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+
+.mahmoud-image {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  object-position:
+    72% 66%;
+
+  transform:
+    scale(1.08);
+
+  z-index: 2;
+
+  filter:
+    contrast(1.05)
+    saturate(.92);
+}
+
+
+.photo-overlay {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 3;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(0,0,0,0) 42%,
+      rgba(5,8,13,.03) 58%,
+      rgba(3,5,8,.33) 100%
+    );
+}
+
+
+.photo-scan {
+  position: absolute;
+
+  left: 0;
+  top: -25%;
+
+  width: 100%;
+  height: 80px;
+
+  z-index: 7;
+
+  background:
+    linear-gradient(
+      transparent,
+      rgba(185,215,255,.06),
+      rgba(235,245,255,.17),
+      transparent
+    );
+
+  animation:
+    imageScan 5.4s ease-in-out infinite;
+}
+
+
+/* =========================================================
+   ELECTRIC
+========================================================= */
+
+.electric-ring {
+  position: absolute;
+
+  border-radius: 50%;
+
+  pointer-events: none;
+
+  -webkit-mask:
+    radial-gradient(
+      farthest-side,
+      transparent calc(100% - 4px),
+      #000 calc(100% - 3px)
+    );
+
+  mask:
+    radial-gradient(
+      farthest-side,
+      transparent calc(100% - 4px),
+      #000 calc(100% - 3px)
+    );
+}
+
+
+.electric-ring-one {
+  inset: -4px;
+
+  background:
+    conic-gradient(
+      transparent 0deg,
+      transparent 28deg,
+      #b6d3fa 34deg,
+      transparent 43deg,
+
+      transparent 120deg,
+      #77aff6 133deg,
+      transparent 145deg,
+
+      transparent 235deg,
+      #d9e9ff 248deg,
+      transparent 259deg
+    );
+
+  filter:
+    drop-shadow(
+      0 0 4px rgba(130,185,255,.7)
+    );
+
+  animation:
+    electricitySpin
+    5s linear infinite;
+}
+
+
+.electric-ring-two {
+  inset: -11px;
+
+  background:
+    conic-gradient(
+      transparent 0deg,
+      #6fa8ef 38deg,
+      transparent 52deg,
+
+      transparent 185deg,
+      #b4d3fa 205deg,
+      transparent 220deg
+    );
+
+  opacity: .6;
+
+  filter: blur(1px);
+
+  animation:
+    electricityReverse
+    7s linear infinite;
+}
+
+
+.electric-ring-three {
+  inset: -18px;
+
+  border:
+    1px solid rgba(165,200,250,.1);
+
+  -webkit-mask: none;
+  mask: none;
+
+  animation:
+    energyPulse
+    3s ease-in-out infinite;
+}
+
+
+/* =========================================================
+   TOGGLE
+========================================================= */
+
+.photo-toggle {
+  position: absolute;
+
+  top: 50%;
+  right: -18px;
+
+  z-index: 50;
+
+  height: 42px;
+
+  padding:
+    0 7px
+    0 14px;
+
+  border:
+    1px solid rgba(180,205,245,.1);
+
+  border-radius: 100px;
+
+  background:
+    rgba(8,11,15,.72);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  color: #8994a3;
+
+  cursor: pointer;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  transform:
+    translateY(-50%);
+
+  font-size: 6.5px;
+  font-weight: 800;
+
+  letter-spacing: 1.6px;
+
+  transition:
+    color .3s ease,
+    border-color .3s ease,
+    background .3s ease;
+}
+
+
+.photo-toggle:hover {
+  color: #e4edf9;
+
+  border-color:
+    rgba(175,210,255,.25);
+
+  background:
+    rgba(14,19,27,.88);
+}
+
+
+.photo-toggle-icon {
+  width: 30px;
+  height: 30px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(255,255,255,.055);
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  color: #b6cae8;
+
+  font-size: 14px;
+
+  transform:
+    rotate(180deg);
+
+  transition:
+    transform
+    .8s cubic-bezier(.16,1,.3,1);
+}
+
+
+.photo-toggle-active
+.photo-toggle-icon {
+  transform:
+    rotate(0deg);
+}
+
+
+/* =========================================================
+   BOTTOM
+========================================================= */
+
+.hero-bottom {
+  width:
+    min(
+      1260px,
+      calc(100% - 60px)
+    );
+
+  margin:
+    -10px auto 0;
+
+  padding-top:
+    19px;
+
+  border-top:
+    1px solid rgba(255,255,255,.045);
+}
+
+
+/* =========================================================
+   ANIMATIONS
+========================================================= */
+
+@keyframes backgroundGlow {
+  50% {
+    opacity: .7;
+
+    transform:
+      scale(1.1);
+  }
+}
+
+
+@keyframes dotFloat {
+  0%,
+  100% {
+    transform:
+      translateY(0);
+
+    opacity: .25;
+  }
+
+  50% {
+    transform:
+      translateY(-10px);
+
+    opacity: 1;
+  }
+}
+
+
+@keyframes metaAppear {
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0);
+  }
+}
+
+
+@keyframes statusPulse {
+  50% {
+    opacity: .35;
+
+    transform:
+      scale(.7);
+  }
+}
+
+
+@keyframes contentFromLeft {
+  to {
+    opacity: 1;
+
+    transform:
+      translateX(0);
+  }
+}
+
+
+@keyframes titleReveal {
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0);
+
+    filter: blur(0);
+  }
+}
+
+
+@keyframes titleBigReveal {
+  to {
+    opacity: 1;
+
+    transform:
+      translateX(0);
+  }
+}
+
+
+@keyframes fadeUp {
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0);
+  }
+}
+
+
+@keyframes photoGlow {
+  50% {
+    transform:
+      scale(1.12);
+
+    opacity: .7;
+  }
+}
+
+
+@keyframes orbitOuterRotate {
+  to {
+    transform:
+      rotate(360deg);
+  }
+}
+
+
+@keyframes orbitInnerRotate {
+  to {
+    transform:
+      rotate(-360deg);
+  }
+}
+
+
+@keyframes outerCounterRotate {
+  to {
+    transform:
+      rotate(-360deg);
+  }
+}
+
+
+@keyframes innerCounterRotate {
+  to {
+    transform:
+      rotate(360deg);
+  }
+}
+
+
+@keyframes orbitReveal {
+  to {
+    opacity: 1;
+
+    scale: 1;
+  }
+}
+
+
+@keyframes techBreathe {
+  0%,
+  100% {
+    opacity: .2;
+
+    transform:
+      scale(.82);
+  }
+
+  50% {
+    opacity: .65;
+
+    transform:
+      scale(1.22);
+  }
+}
+
+
+@keyframes iconBreathe {
+  0%,
+  100% {
+    filter:
+      drop-shadow(
+        0 0 4px
+        rgba(160,200,255,.1)
+      );
+
+    scale: 1;
+  }
+
+  50% {
+    filter:
+      drop-shadow(
+        0 0 10px
+        rgba(160,200,255,.45)
+      );
+
+    scale: 1.1;
+  }
+}
+
+
+@keyframes photoSystemReveal {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(-35px)
+      scale(.88);
+
+    filter: blur(9px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+
+    filter: blur(0);
+  }
+}
+
+
+@keyframes imageScan {
+  0% {
+    top: -25%;
+  }
+
+  50% {
+    top: 100%;
+  }
+
+  100% {
+    top: -25%;
+  }
+}
+
+
+@keyframes electricitySpin {
+  to {
+    transform:
+      rotate(360deg);
+  }
+}
+
+
+@keyframes electricityReverse {
+  to {
+    transform:
+      rotate(-360deg);
+  }
+}
+
+
+@keyframes energyPulse {
+  0%,
+  100% {
+    opacity: .3;
+
+    transform:
+      scale(.97);
+  }
+
+  50% {
+    opacity: .9;
+
+    transform:
+      scale(1.035);
+  }
+}
+
+
+/* =========================================================
+   1150 LAPTOP
+========================================================= */
+
+@media (max-width: 1150px) {
+
+  .hero-container {
+    width:
+      calc(100% - 40px);
+
+    grid-template-columns:
+      minmax(0, .9fr)
+      minmax(390px, 1.1fr);
+
+    gap: 12px;
+  }
+
+
+  .hero-meta,
+  .hero-bottom {
+    width:
+      calc(100% - 40px);
+  }
+
+
+  .tech-orbit-outer,
+  .orbit-bg-one {
+    width: 440px;
+    height: 440px;
+  }
+
+
+  .tech-orbit-outer {
+    margin-left: -220px;
+    margin-top: -220px;
+
+    --orbit-radius: 220px;
+  }
+
+
+  .tech-orbit-inner,
+  .orbit-bg-two {
+    width: 345px;
+    height: 345px;
+  }
+
+
+  .tech-orbit-inner {
+    margin-left: -172.5px;
+    margin-top: -172.5px;
+
+    --orbit-radius: 172.5px;
+  }
+
+
+  .photo-system {
+    width: 245px;
+    height: 245px;
+  }
+
+
+  .photo-container {
+    width: 225px;
+    height: 225px;
+  }
+
+
+  .photo-toggle {
+    right: 0;
+  }
+
+
+  .hero.photo-up
+  .hero-container {
+    grid-template-columns:
+      minmax(260px, .8fr)
+      minmax(370px, 1.2fr);
+  }
+
+
+  .hero.photo-up
+  .hero-content {
+    transform:
+      translate(-8px,-45px);
+  }
+
+
+  .hero.photo-up
+  .solar-system {
+    transform:
+      translate3d(0,-105px,0)
+      scale(.78);
+  }
+
+}
+
+
+/* =========================================================
+   ZOOMED LAPTOP / SMALL VIEWPORT
+   KEEP SIDE-BY-SIDE
+========================================================= */
+
+@media (max-width: 900px) {
+
+  .hero {
+    padding-top: 105px;
+  }
+
+
+  .hero-container {
+    width:
+      calc(100% - 24px);
+
+    min-height:
+      calc(100svh - 150px);
+
+    grid-template-columns:
+      minmax(0, .9fr)
+      minmax(300px, 1.1fr);
+
+    gap: 8px;
+
+    align-items: center;
+  }
+
+
+  .hero-meta,
+  .hero-bottom {
+    width:
+      calc(100% - 24px);
+  }
+
+
+  .title-small {
+    font-size:
+      clamp(29px, 5vw, 42px);
+
+    letter-spacing: -2px;
+  }
+
+
+  .title-big {
+    font-size:
+      clamp(50px, 8vw, 72px);
+
+    letter-spacing: -4px;
+  }
+
+
+  .hero-description-row {
+    margin-top: 22px;
+  }
+
+
+  .hero-description-row p {
+    font-size: 11px;
+    line-height: 1.65;
+  }
+
+
+  .hero-visual,
+  .solar-system {
+    min-height: 500px;
+  }
+
+
+  .tech-orbit-outer,
+  .orbit-bg-one {
+    width: 365px;
+    height: 365px;
+  }
+
+
+  .tech-orbit-outer {
+    margin-left: -182.5px;
+    margin-top: -182.5px;
+
+    --orbit-radius: 182.5px;
+  }
+
+
+  .tech-orbit-inner,
+  .orbit-bg-two {
+    width: 285px;
+    height: 285px;
+  }
+
+
+  .tech-orbit-inner {
+    margin-left: -142.5px;
+    margin-top: -142.5px;
+
+    --orbit-radius: 142.5px;
+  }
+
+
+  .photo-system {
+    width: 205px;
+    height: 205px;
+  }
+
+
+  .photo-container {
+    width: 188px;
+    height: 188px;
+  }
+
+
+  .tech-bubble {
+    width: 52px;
+    height: 52px;
+
+    margin: -26px;
+  }
+
+
+  .tech-bubble-inner {
+    width: 48px;
+    height: 48px;
+
+    margin: -24px;
+  }
+
+
+  .tech-icon {
+    font-size: 16px;
+  }
+
+
+  .tech-bubble small {
+    font-size: 4.7px;
+  }
+
+
+  /* important:
+     up mode still stays 2 columns */
+
+  .hero.photo-up
+  .hero-container {
+    grid-template-columns:
+      minmax(230px, .85fr)
+      minmax(290px, 1.15fr);
+
+    gap: 3px;
+  }
+
+
+  .hero.photo-up
+  .hero-content {
+    transform:
+      translate(0,-35px);
+  }
+
+
+  .hero.photo-up
+  .hero-title {
+    flex-direction: row;
+
+    align-items: baseline;
+
+    gap: 8px;
+
+    justify-content: flex-start;
+  }
+
+
+  .hero.photo-up
+  .title-small,
+  .hero.photo-up
+  .title-big {
+    font-size:
+      clamp(25px, 4.2vw, 35px);
+
+    letter-spacing: -1.8px;
+  }
+
+
+  .hero.photo-up
+  .solar-system {
+    transform:
+      translate3d(0,-75px,0)
+      scale(.74);
+  }
+
+
+  .photo-toggle {
+    right: 4px;
+
+    height: 38px;
+
+    font-size: 5.5px;
+  }
+
+
+  .photo-toggle-icon {
+    width: 27px;
+    height: 27px;
+  }
+
+}
+
+
+/* =========================================================
+   EXTRA NARROW LAPTOP / HIGH ZOOM
+   STILL SIDE BY SIDE
+========================================================= */
+
+@media (max-width: 680px) and (min-width: 521px) {
+
+  .hero {
+    padding-top: 90px;
+  }
+
+
+  .hero-container {
+    width:
+      calc(100% - 16px);
+
+    grid-template-columns:
+      minmax(190px, .86fr)
+      minmax(250px, 1.14fr);
+
+    gap: 0;
+  }
+
+
+  .title-small {
+    font-size: 27px;
+
+    letter-spacing: -1.5px;
+  }
+
+
+  .title-big {
+    font-size:
+      clamp(40px, 8vw, 54px);
+
+    letter-spacing: -3px;
+  }
+
+
+  .hero-description-row {
+    gap: 8px;
+  }
+
+
+  .description-line {
+    width: 20px;
+  }
+
+
+  .hero-description-row p {
+    font-size: 9px;
+
+    line-height: 1.6;
+  }
+
+
+  .hero-mini-info {
+    margin-top: 20px;
+  }
+
+
+  .hero-visual,
+  .solar-system {
+    min-height: 410px;
+  }
+
+
+  .tech-orbit-outer,
+  .orbit-bg-one {
+    width: 300px;
+    height: 300px;
+  }
+
+
+  .tech-orbit-outer {
+    margin-left: -150px;
+    margin-top: -150px;
+
+    --orbit-radius: 150px;
+  }
+
+
+  .tech-orbit-inner,
+  .orbit-bg-two {
+    width: 235px;
+    height: 235px;
+  }
+
+
+  .tech-orbit-inner {
+    margin-left: -117.5px;
+    margin-top: -117.5px;
+
+    --orbit-radius: 117.5px;
+  }
+
+
+  .photo-system {
+    width: 170px;
+    height: 170px;
+  }
+
+
+  .photo-container {
+    width: 155px;
+    height: 155px;
+  }
+
+
+  .tech-bubble {
+    width: 44px;
+    height: 44px;
+
+    margin: -22px;
+  }
+
+
+  .tech-bubble-inner {
+    width: 41px;
+    height: 41px;
+
+    margin: -20.5px;
+  }
+
+
+  .tech-icon {
+    font-size: 13px;
+  }
+
+
+  .tech-bubble small {
+    font-size: 4px;
+  }
+
+
+  .visual-number,
+  .visual-word {
+    display: none;
+  }
+
+
+  .hero.photo-up
+  .hero-container {
+    grid-template-columns:
+      minmax(190px, .9fr)
+      minmax(245px, 1.1fr);
+  }
+
+
+  .hero.photo-up
+  .hero-content {
+    transform:
+      translateY(-24px);
+  }
+
+
+  .hero.photo-up
+  .hero-title {
+    gap: 6px;
+  }
+
+
+  .hero.photo-up
+  .title-small,
+  .hero.photo-up
+  .title-big {
+    font-size:
+      clamp(20px, 4vw, 27px);
+
+    letter-spacing: -1px;
+  }
+
+
+  .hero.photo-up
+  .solar-system {
+    transform:
+      translate3d(0,-55px,0)
+      scale(.72);
+  }
+
+
+  .photo-toggle {
+    right: 0;
+
+    padding-left: 10px;
+  }
+
+}
+
+
+/* =========================================================
+   REAL MOBILE ONLY
+========================================================= */
+
+@media (max-width: 520px) {
+
+  .hero {
+    padding:
+      92px 0
+      25px;
+  }
+
+
+  .hero-meta {
+    width:
+      calc(100% - 18px);
+  }
+
+
+  .hero-meta-right {
+    display: none;
+  }
+
+
+  .hero-container,
+  .hero.photo-up
+  .hero-container {
+    width:
+      calc(100% - 18px);
+
+    min-height: auto;
+
+    grid-template-columns:
+      1fr;
+
+    gap: 20px;
+
+    padding-top: 35px;
+  }
+
+
+  .hero-content,
+  .hero.photo-up
+  .hero-content {
+    text-align: center;
+
+    transform: none;
+  }
+
+
+  .hero-title,
+  .hero.photo-up
+  .hero-title {
+    align-items: center;
+
+    justify-content: center;
+  }
+
+
+  .hero.photo-up
+  .hero-title {
+    flex-direction: row;
+
+    flex-wrap: nowrap;
+
+    gap: 7px;
+  }
+
+
+  .title-small {
+    font-size: 32px;
+  }
+
+
+  .title-big {
+    font-size:
+      clamp(50px, 16vw, 70px);
+  }
+
+
+  .hero.photo-up
+  .title-small,
+  .hero.photo-up
+  .title-big {
+    font-size:
+      clamp(22px, 7vw, 30px);
+
+    letter-spacing: -1.5px;
+  }
+
+
+  .hero-description-row {
+    justify-content: center;
+  }
+
+
+  .hero-description-row p {
+    text-align: left;
+
+    font-size: 11px;
+  }
+
+
+  .hero-visual,
+  .solar-system {
+    min-height: 430px;
+  }
+
+
+  .tech-orbit-outer,
+  .orbit-bg-one {
+    width:
+      min(345px, 90vw);
+
+    height:
+      min(345px, 90vw);
+  }
+
+
+  .tech-orbit-outer {
+    margin-left:
+      max(-172.5px, -45vw);
+
+    margin-top:
+      max(-172.5px, -45vw);
+
+    --orbit-radius:
+      min(172.5px, 45vw);
+  }
+
+
+  .tech-orbit-inner,
+  .orbit-bg-two {
+    width:
+      min(270px, 70vw);
+
+    height:
+      min(270px, 70vw);
+  }
+
+
+  .tech-orbit-inner {
+    margin-left:
+      max(-135px, -35vw);
+
+    margin-top:
+      max(-135px, -35vw);
+
+    --orbit-radius:
+      min(135px, 35vw);
+  }
+
+
+  .photo-system {
+    width: 185px;
+    height: 185px;
+  }
+
+
+  .photo-container {
+    width: 170px;
+    height: 170px;
+  }
+
+
+  .tech-bubble {
+    width: 47px;
+    height: 47px;
+
+    margin: -23.5px;
+  }
+
+
+  .tech-bubble-inner {
+    width: 43px;
+    height: 43px;
+
+    margin: -21.5px;
+  }
+
+
+  .tech-icon {
+    font-size: 14px;
+  }
+
+
+  .tech-bubble small {
+    font-size: 4.2px;
+  }
+
+
+  .visual-number,
+  .visual-word {
+    display: none;
+  }
+
+
+  .hero.photo-up
+  .solar-system {
+    transform:
+      translate3d(0,-35px,0)
+      scale(.88);
+  }
+
+
+  .photo-toggle {
+    top: auto;
+
+    bottom: -2px;
+
+    right: 50%;
+
+    transform:
+      translateX(50%);
+
+    height: 37px;
+  }
+
+
+  .photo-toggle-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+
+  .hero-bottom {
+    width:
+      calc(100% - 18px);
+  }
+
+}
+
+
+/* =========================================================
+   PERFORMANCE
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .hero *,
+  .hero *::before,
+  .hero *::after {
+    animation-duration:
+      .01ms !important;
+
+    animation-iteration-count:
+      1 !important;
+
+    transition-duration:
+      .01ms !important;
+  }
+
+}
