@@ -3,7 +3,7 @@
 ========================================================= */
 
 .new-navbar {
-  position: fixed;
+  position: absolute;
 
   top: 20px;
   left: 50%;
@@ -890,9 +890,13 @@
 ========================================================= */
 
 .center-brand-reveal {
-  position: fixed;
+  position: absolute;
 
-  inset: 0;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100svh;
 
   z-index: 850;
 
@@ -906,7 +910,6 @@
     opacity .65s ease,
     visibility .65s ease;
 }
-
 
 .center-brand-content {
   position: relative;

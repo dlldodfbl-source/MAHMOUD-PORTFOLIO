@@ -1,0 +1,3769 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+
+/* =========================================================
+   ROOT
+========================================================= */
+
+.projects-showcase {
+  --section-bg: #171c24;
+
+  position: relative;
+
+  width: 100%;
+
+  overflow: clip;
+
+  background:
+    radial-gradient(
+      circle at 82% 4%,
+      rgba(73, 99, 165, 0.22),
+      transparent 31%
+    ),
+    radial-gradient(
+      circle at 4% 38%,
+      rgba(170, 93, 72, 0.1),
+      transparent 29%
+    ),
+    var(--section-bg);
+
+  color: #f3efe7;
+
+  font-family:
+    "DM Sans",
+    sans-serif;
+
+  -webkit-font-smoothing: antialiased;
+}
+
+
+/* =========================================================
+   INTRO
+========================================================= */
+
+.services-intro {
+  position: relative;
+
+  min-height: 62svh;
+
+  padding:
+    clamp(65px, 7vw, 105px)
+    clamp(20px, 5vw, 80px);
+
+  overflow: hidden;
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: space-between;
+}
+
+
+.services-intro::before {
+  content: "";
+
+  position: absolute;
+
+  width: 35vw;
+  height: 35vw;
+
+  min-width: 350px;
+  min-height: 350px;
+
+  right: -10vw;
+  bottom: -16vw;
+
+  border-radius: 50%;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.06);
+}
+
+
+.services-intro::after {
+  content: "";
+
+  position: absolute;
+
+  width: 20vw;
+  height: 20vw;
+
+  min-width: 220px;
+  min-height: 220px;
+
+  right: -1vw;
+  bottom: -7vw;
+
+  border-radius: 50%;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.055);
+}
+
+
+.services-intro-top {
+  position: relative;
+
+  z-index: 2;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 20px;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 7px;
+
+  letter-spacing: 0.16em;
+
+  color:
+    rgba(
+      243,
+      239,
+      231,
+      0.43
+    );
+}
+
+
+.services-intro-content {
+  position: relative;
+
+  z-index: 2;
+
+  display: grid;
+
+  grid-template-columns:
+    1fr
+    0.42fr;
+
+  gap:
+    clamp(
+      35px,
+      7vw,
+      115px
+    );
+
+  align-items: end;
+
+  margin:
+    clamp(
+      65px,
+      9vh,
+      110px
+    )
+    0;
+}
+
+
+.services-intro h2 {
+  margin: 0;
+
+  font-family:
+    "Manrope",
+    sans-serif;
+
+  font-size:
+    clamp(
+      62px,
+      8.7vw,
+      135px
+    );
+
+  font-weight: 700;
+
+  line-height: 0.76;
+
+  letter-spacing: -0.075em;
+}
+
+
+.services-intro-content p {
+  margin: 0 0 26px;
+
+  font-size:
+    clamp(
+      13px,
+      0.95vw,
+      15px
+    );
+
+  line-height: 1.7;
+
+  color:
+    rgba(
+      243,
+      239,
+      231,
+      0.57
+    );
+}
+
+
+.services-intro-scroll {
+  display: flex;
+
+  align-items: center;
+
+  gap: 11px;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 7px;
+
+  letter-spacing: 0.15em;
+
+  color:
+    rgba(
+      243,
+      239,
+      231,
+      0.66
+    );
+}
+
+
+.services-intro-scroll i {
+  font-style: normal;
+
+  animation:
+    introArrow
+    1.6s
+    ease-in-out
+    infinite;
+}
+
+
+.services-intro-number {
+  position: absolute;
+
+  right:
+    clamp(
+      20px,
+      5vw,
+      80px
+    );
+
+  top: 50%;
+
+  transform:
+    translateY(-50%);
+
+  font-family:
+    "Manrope",
+    sans-serif;
+
+  font-size:
+    clamp(
+      150px,
+      21vw,
+      330px
+    );
+
+  line-height: 1;
+
+  font-weight: 700;
+
+  letter-spacing: -0.1em;
+
+  color:
+    rgba(
+      255,
+      255,
+      255,
+      0.017
+    );
+
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   STACK AREA
+========================================================= */
+
+.services-stack {
+  position: relative;
+
+  padding:
+    4svh
+    clamp(
+      14px,
+      3vw,
+      44px
+    )
+    15svh;
+}
+
+
+/* =========================================================
+   SHELL
+========================================================= */
+
+.service-shell {
+  position: relative;
+
+  height: 103svh;
+
+  z-index:
+    calc(
+      20 +
+      var(--index)
+    );
+}
+
+
+/*
+  الكارت الجديد يبدأ قبل ما القديم يخلص
+  وبالتالي يغطيه فعلياً.
+*/
+
+.service-shell
++
+.service-shell {
+  margin-top: -14svh;
+}
+
+
+/* =========================================================
+   ACTIVATION MARKER
+========================================================= */
+
+.service-scroll-marker {
+  position: absolute;
+
+  top: 39%;
+
+  left: 0;
+
+  width: 1px;
+  height: 1px;
+
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   CARD
+========================================================= */
+
+.service-card {
+  position: sticky;
+
+  top:
+    calc(
+      7svh +
+      var(--index) * 4px
+    );
+
+  width:
+    min(
+      1420px,
+      95vw
+    );
+
+  height:
+    min(
+      82svh,
+      760px
+    );
+
+  min-height: 600px;
+
+  margin: 0 auto;
+
+  padding:
+    clamp(
+      23px,
+      3vw,
+      45px
+    );
+
+  overflow: hidden;
+
+  display: grid;
+
+  grid-template-rows:
+    auto
+    1fr
+    auto;
+
+  border-radius:
+    clamp(
+      20px,
+      1.8vw,
+      30px
+    );
+
+  background:
+    var(--card-bg);
+
+  color:
+    var(--card-ink);
+
+  box-shadow:
+    0
+    25px
+    80px
+    rgba(0, 0, 0, 0.21);
+
+  transform:
+    translateY(72px)
+    scale(0.96);
+
+  opacity: 0.38;
+
+  filter:
+    saturate(0.85)
+    brightness(0.91);
+
+  transform-origin:
+    center top;
+
+  transition:
+    transform
+    0.85s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    ),
+    opacity
+    0.55s ease,
+    filter
+    0.65s ease,
+    box-shadow
+    0.7s ease;
+}
+
+
+/* ACTIVE */
+
+.service-shell.is-active
+.service-card {
+  transform:
+    translateY(0)
+    scale(1);
+
+  opacity: 1;
+
+  filter:
+    none;
+
+  box-shadow:
+    0
+    40px
+    100px
+    rgba(0, 0, 0, 0.3);
+}
+
+
+/* OLD CARD UNDER THE NEW ONE */
+
+.service-shell.is-past
+.service-card {
+  transform:
+    translateY(-24px)
+    scale(0.945);
+
+  opacity: 0.72;
+
+  filter:
+    brightness(0.78)
+    saturate(0.75)
+    blur(0.35px);
+}
+
+
+/* NEXT CARD */
+
+.service-shell.is-next
+.service-card {
+  transform:
+    translateY(72px)
+    scale(0.96);
+
+  opacity: 0.42;
+}
+
+
+/* =========================================================
+   TOP
+========================================================= */
+
+.service-card-top {
+  position: relative;
+
+  z-index: 8;
+
+  display: grid;
+
+  grid-template-columns:
+    52px
+    1fr
+    auto;
+
+  gap: 18px;
+
+  align-items: center;
+
+  padding-bottom: 15px;
+
+  border-bottom:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      14%,
+      transparent
+    );
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 7px;
+
+  letter-spacing: 0.14em;
+
+  opacity: 0;
+
+  transform:
+    translateY(-12px);
+
+  transition:
+    opacity
+    0.5s
+    0.06s,
+    transform
+    0.6s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    )
+    0.06s;
+}
+
+
+.service-shell.is-active
+.service-card-top {
+  opacity: 1;
+
+  transform:
+    translateY(0);
+}
+
+
+.service-number {
+  color:
+    var(--card-accent);
+
+  font-weight: 500;
+}
+
+
+.service-type,
+.service-count {
+  color:
+    var(--card-muted);
+}
+
+
+/* =========================================================
+   MAIN
+========================================================= */
+
+.service-card-main {
+  position: relative;
+
+  z-index: 4;
+
+  min-height: 0;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(
+      390px,
+      0.95fr
+    )
+    minmax(
+      350px,
+      0.8fr
+    );
+
+  gap:
+    clamp(
+      35px,
+      6vw,
+      90px
+    );
+
+  align-items: center;
+}
+
+
+/* =========================================================
+   COPY
+========================================================= */
+
+.service-copy {
+  position: relative;
+
+  z-index: 5;
+}
+
+
+.service-label {
+  display: block;
+
+  margin-bottom:
+    clamp(
+      15px,
+      2vw,
+      25px
+    );
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 7px;
+
+  font-weight: 500;
+
+  letter-spacing: 0.18em;
+
+  color:
+    var(--card-accent);
+
+  opacity: 0;
+
+  transform:
+    translateX(-34px);
+
+  transition:
+    opacity
+    0.55s
+    0.12s,
+    transform
+    0.75s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    )
+    0.12s;
+}
+
+
+.service-shell.is-active
+.service-label {
+  opacity: 1;
+
+  transform:
+    translateX(0);
+}
+
+
+/* =========================================================
+   CLICKABLE TITLE
+========================================================= */
+
+.service-title-button {
+  display: block;
+
+  width: 100%;
+
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: inherit;
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+
+.service-copy h3 {
+  margin: 0;
+
+  font-family:
+    "Manrope",
+    sans-serif;
+
+  font-size:
+    clamp(
+      47px,
+      5.8vw,
+      90px
+    );
+
+  line-height: 0.8;
+
+  font-weight: 700;
+
+  letter-spacing: -0.068em;
+
+  opacity: 0;
+
+  transform:
+    translateY(48px)
+    rotate(1deg);
+
+  transition:
+    opacity
+    0.6s
+    0.16s,
+    transform
+    0.85s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    )
+    0.16s;
+}
+
+
+.service-shell.is-active
+.service-copy h3 {
+  opacity: 1;
+
+  transform:
+    translateY(0)
+    rotate(0);
+}
+
+
+.service-copy h3 em {
+  color:
+    var(--card-accent);
+
+  font-style: normal;
+}
+
+
+.service-title-button:hover
+h3 {
+  transform:
+    translateX(6px);
+}
+
+
+/* =========================================================
+   DESCRIPTION
+========================================================= */
+
+.service-description {
+  max-width: 530px;
+
+  margin:
+    clamp(
+      22px,
+      3vw,
+      34px
+    )
+    0
+    0;
+
+  font-size:
+    clamp(
+      13px,
+      0.95vw,
+      15px
+    );
+
+  line-height: 1.72;
+
+  color:
+    var(--card-muted);
+
+  opacity: 0;
+
+  transform:
+    translateY(22px);
+
+  transition:
+    opacity
+    0.55s
+    0.28s,
+    transform
+    0.7s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    )
+    0.28s;
+}
+
+
+.service-shell.is-active
+.service-description {
+  opacity: 1;
+
+  transform:
+    translateY(0);
+}
+
+
+/* =========================================================
+   BEST FOR
+========================================================= */
+
+.service-best {
+  max-width: 530px;
+
+  margin-top:
+    clamp(
+      20px,
+      2.4vw,
+      31px
+    );
+
+  padding-top: 12px;
+
+  border-top:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      14%,
+      transparent
+    );
+
+  display: grid;
+
+  grid-template-columns:
+    78px
+    1fr;
+
+  gap: 16px;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 6.5px;
+
+  line-height: 1.7;
+
+  letter-spacing: 0.11em;
+
+  opacity: 0;
+
+  transform:
+    translateX(-16px);
+
+  transition:
+    opacity
+    0.5s
+    0.38s,
+    transform
+    0.65s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    )
+    0.38s;
+}
+
+
+.service-shell.is-active
+.service-best {
+  opacity: 1;
+
+  transform:
+    translateX(0);
+}
+
+
+.service-best span {
+  color:
+    var(--card-muted);
+}
+
+
+.service-best strong {
+  color:
+    var(--card-ink);
+
+  font-weight: 500;
+}
+
+
+/* =========================================================
+   VISUAL BUTTON
+========================================================= */
+
+.service-visual-button {
+  width: 100%;
+
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: inherit;
+
+  cursor: pointer;
+
+  outline: none;
+}
+
+
+/* =========================================================
+   VISUAL
+========================================================= */
+
+.service-visual {
+  position: relative;
+
+  justify-self: center;
+
+  width:
+    min(
+      34vw,
+      420px
+    );
+
+  margin: 0 auto;
+
+  aspect-ratio: 1 / 1;
+
+  display: grid;
+
+  place-items: center;
+
+  opacity: 0;
+
+  transform:
+    translateX(75px)
+    rotate(7deg)
+    scale(0.9);
+
+  transition:
+    opacity
+    0.6s
+    0.2s,
+    transform
+    0.95s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    )
+    0.2s;
+}
+
+
+.service-shell.is-active
+.service-visual {
+  opacity: 1;
+
+  transform:
+    translateX(0)
+    rotate(0)
+    scale(1);
+}
+
+
+.service-visual-button:hover
+.service-visual {
+  transform:
+    scale(1.025)
+    rotate(-1deg);
+}
+
+
+.service-card.is-inspecting
+.service-visual {
+  transform:
+    translateX(7%)
+    scale(0.86)
+    rotate(4deg);
+
+  opacity: 0.35;
+}
+
+
+/* =========================================================
+   VISUAL RINGS
+========================================================= */
+
+.service-visual-ring {
+  position: absolute;
+
+  border-radius: 50%;
+
+  border:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      12%,
+      transparent
+    );
+}
+
+
+.ring-outer {
+  inset: 3%;
+}
+
+
+.ring-inner {
+  inset: 14%;
+
+  border-style: dashed;
+}
+
+
+.service-shell.is-active
+.ring-outer {
+  animation:
+    slowSpin
+    25s
+    linear
+    infinite;
+}
+
+
+.service-shell.is-active
+.ring-inner {
+  animation:
+    slowSpinReverse
+    20s
+    linear
+    infinite;
+}
+
+
+/* =========================================================
+   LABELS
+========================================================= */
+
+.visual-label {
+  position: absolute;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 5.5px;
+
+  letter-spacing: 0.17em;
+
+  color:
+    var(--card-muted);
+}
+
+
+.visual-label-top {
+  top: 7%;
+
+  left: 50%;
+
+  transform:
+    translateX(-50%);
+}
+
+
+.visual-label-bottom {
+  bottom: 7%;
+
+  left: 50%;
+
+  transform:
+    translateX(-50%);
+}
+
+
+/* =========================================================
+   CLICK INDICATOR
+========================================================= */
+
+.visual-click-indicator {
+  position: absolute;
+
+  right: 2%;
+
+  top: 50%;
+
+  transform:
+    translateY(-50%);
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 5px;
+
+  letter-spacing: 0.14em;
+
+  color:
+    var(--card-muted);
+}
+
+
+.visual-click-indicator i {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background:
+    var(--card-accent);
+
+  box-shadow:
+    0
+    0
+    0
+    0
+    color-mix(
+      in srgb,
+      var(--card-accent)
+      35%,
+      transparent
+    );
+}
+
+
+.service-shell.is-active
+.visual-click-indicator i {
+  animation:
+    inspectPulse
+    1.8s
+    ease-out
+    infinite;
+}
+
+
+/* =========================================================
+   ICON BASE
+========================================================= */
+
+.service-icon {
+  position: relative;
+
+  width: 66%;
+  height: 66%;
+}
+
+
+/* =========================================================
+   WEBSITE ICON
+========================================================= */
+
+.service-icon-website
+svg {
+  width: 100%;
+  height: 100%;
+
+  overflow: visible;
+}
+
+
+.web-frame,
+.web-top-line {
+  fill: none;
+
+  stroke:
+    currentColor;
+
+  stroke-width: 2;
+}
+
+
+.service-icon-website
+circle {
+  fill:
+    currentColor;
+
+  opacity: 0.4;
+}
+
+
+.web-hero-line {
+  fill:
+    currentColor;
+}
+
+
+.web-hero-line-two {
+  opacity: 0.35;
+}
+
+
+.web-button {
+  fill:
+    var(--card-accent);
+}
+
+
+.web-cursor {
+  fill:
+    var(--card-accent);
+}
+
+
+.service-shell.is-active
+.web-hero-line-one {
+  animation:
+    webLineOne
+    2.5s
+    ease-in-out
+    infinite;
+}
+
+
+.service-shell.is-active
+.web-hero-line-two {
+  animation:
+    webLineTwo
+    2.5s
+    0.15s
+    ease-in-out
+    infinite;
+}
+
+
+.service-shell.is-active
+.web-button {
+  animation:
+    webButton
+    2s
+    ease-in-out
+    infinite;
+}
+
+
+.service-shell.is-active
+.web-cursor {
+  animation:
+    webCursor
+    3.1s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    )
+    infinite;
+}
+
+
+.icon-orbit {
+  position: absolute;
+
+  width: 11px;
+  height: 11px;
+
+  border-radius: 50%;
+
+  background:
+    var(--card-accent);
+}
+
+
+.orbit-a {
+  left: 4%;
+  top: 28%;
+}
+
+
+.orbit-b {
+  right: 2%;
+  bottom: 25%;
+
+  width: 6px;
+  height: 6px;
+}
+
+
+.service-shell.is-active
+.orbit-a {
+  animation:
+    iconDotA
+    4.3s
+    ease-in-out
+    infinite;
+}
+
+
+.service-shell.is-active
+.orbit-b {
+  animation:
+    iconDotB
+    3.8s
+    ease-in-out
+    infinite;
+}
+
+
+/* =========================================================
+   APP ICON
+========================================================= */
+
+.service-icon-app {
+  display: grid;
+
+  place-items: center;
+}
+
+
+.app-shape {
+  position: absolute;
+
+  width: 42%;
+  height: 42%;
+
+  display: grid;
+
+  place-items: center;
+
+  border:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      35%,
+      transparent
+    );
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 7px;
+
+  letter-spacing: 0.12em;
+}
+
+
+.app-shape-one {
+  left: 1%;
+  top: 2%;
+}
+
+
+.app-shape-two {
+  right: 1%;
+  top: 8%;
+}
+
+
+.app-shape-three {
+  left: 28%;
+  bottom: 0;
+}
+
+
+.service-shell.is-active
+.app-shape-one {
+  animation:
+    appShapeOne
+    4.7s
+    ease-in-out
+    infinite;
+}
+
+
+.service-shell.is-active
+.app-shape-two {
+  animation:
+    appShapeTwo
+    5.2s
+    ease-in-out
+    infinite;
+}
+
+
+.service-shell.is-active
+.app-shape-three {
+  animation:
+    appShapeThree
+    5.6s
+    ease-in-out
+    infinite;
+}
+
+
+.app-core {
+  position: absolute;
+
+  z-index: 4;
+
+  width: 33%;
+  height: 33%;
+
+  display: grid;
+
+  place-items: center;
+
+  border-radius: 50%;
+
+  background:
+    var(--card-accent);
+
+  color: #15200b;
+
+  font-family:
+    "Manrope",
+    sans-serif;
+
+  font-size:
+    clamp(
+      17px,
+      2vw,
+      28px
+    );
+
+  font-weight: 700;
+
+  box-shadow:
+    0
+    0
+    0
+    13px
+    color-mix(
+      in srgb,
+      var(--card-accent)
+      13%,
+      transparent
+    );
+}
+
+
+.service-shell.is-active
+.app-core {
+  animation:
+    appCorePulse
+    2.7s
+    ease-in-out
+    infinite;
+}
+
+
+.app-line {
+  position: absolute;
+
+  height: 1px;
+
+  background:
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      25%,
+      transparent
+    );
+
+  transform-origin: left;
+}
+
+
+.line-one {
+  width: 31%;
+
+  left: 23%;
+  top: 33%;
+
+  transform:
+    rotate(28deg);
+}
+
+
+.line-two {
+  width: 31%;
+
+  right: 17%;
+  top: 38%;
+
+  transform:
+    rotate(-31deg);
+}
+
+
+.line-three {
+  width: 32%;
+
+  left: 45%;
+  bottom: 27%;
+
+  transform:
+    rotate(75deg);
+}
+
+
+/* =========================================================
+   DASHBOARD ICON
+========================================================= */
+
+.service-icon-dashboard {
+  display: grid;
+
+  place-items: center;
+}
+
+
+.dash-ring {
+  position: absolute;
+
+  width: 55%;
+  height: 55%;
+
+  border-radius: 50%;
+
+  background:
+    conic-gradient(
+      var(--card-accent)
+      0
+      76%,
+      color-mix(
+        in srgb,
+        var(--card-ink)
+        10%,
+        transparent
+      )
+      76%
+      100%
+    );
+}
+
+
+.dash-ring::before {
+  content: "";
+
+  position: absolute;
+
+  inset: 14px;
+
+  border-radius: 50%;
+
+  background:
+    var(--card-bg);
+}
+
+
+.service-shell.is-active
+.dash-ring {
+  animation:
+    dashRotate
+    7s
+    linear
+    infinite;
+}
+
+
+.dash-ring-inner {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 2;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+}
+
+
+.dash-ring-inner strong {
+  font-family:
+    "Manrope",
+    sans-serif;
+
+  font-size:
+    clamp(
+      32px,
+      4vw,
+      58px
+    );
+
+  letter-spacing: -0.06em;
+}
+
+
+.dash-ring-inner span {
+  margin-left: 3px;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 9px;
+}
+
+
+.dash-bars {
+  position: absolute;
+
+  right: -4%;
+
+  bottom: 5%;
+
+  height: 44%;
+
+  display: flex;
+
+  align-items: flex-end;
+
+  gap: 7px;
+}
+
+
+.dash-bars i {
+  width: 8px;
+
+  background:
+    var(--card-ink);
+
+  transform-origin:
+    bottom;
+}
+
+
+.service-shell.is-active
+.dash-bars i {
+  animation:
+    dashboardBar
+    2s
+    ease-in-out
+    infinite
+    alternate;
+}
+
+
+.dash-bars i:nth-child(1) {
+  height: 20%;
+}
+
+
+.dash-bars i:nth-child(2) {
+  height: 37%;
+
+  animation-delay:
+    0.1s;
+}
+
+
+.dash-bars i:nth-child(3) {
+  height: 55%;
+
+  animation-delay:
+    0.2s;
+}
+
+
+.dash-bars i:nth-child(4) {
+  height: 44%;
+
+  animation-delay:
+    0.3s;
+}
+
+
+.dash-bars i:nth-child(5) {
+  height: 72%;
+
+  animation-delay:
+    0.4s;
+}
+
+
+.dash-bars i:nth-child(6) {
+  height: 95%;
+
+  background:
+    var(--card-accent);
+
+  animation-delay:
+    0.5s;
+}
+
+
+.dash-dot {
+  position: absolute;
+
+  width: 9px;
+  height: 9px;
+
+  border-radius: 50%;
+
+  background:
+    var(--card-accent);
+}
+
+
+.dot-one {
+  left: 5%;
+  top: 15%;
+}
+
+
+.dot-two {
+  right: 8%;
+  top: 24%;
+}
+
+
+.service-shell.is-active
+.dash-dot {
+  animation:
+    dashDot
+    3.4s
+    ease-in-out
+    infinite;
+}
+
+
+.dot-two {
+  animation-delay: -1.7s;
+}
+
+
+.dash-axis {
+  position: absolute;
+
+  background:
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      12%,
+      transparent
+    );
+}
+
+
+.dash-axis-x {
+  left: 0;
+  right: 0;
+
+  top: 50%;
+
+  height: 1px;
+}
+
+
+.dash-axis-y {
+  top: 0;
+  bottom: 0;
+
+  left: 50%;
+
+  width: 1px;
+}
+
+
+/* =========================================================
+   BACKEND ICON
+========================================================= */
+
+.service-icon-backend {
+  display: grid;
+
+  place-items: center;
+}
+
+
+.backend-server {
+  position: absolute;
+
+  width: 38%;
+  height: 20%;
+
+  padding:
+    8px
+    11px;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  border:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      28%,
+      transparent
+    );
+}
+
+
+.backend-server span {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background:
+    var(--card-accent);
+}
+
+
+.server-one {
+  left: 0;
+  top: 13%;
+}
+
+
+.server-two {
+  right: 0;
+  top: 34%;
+}
+
+
+.service-shell.is-active
+.server-one {
+  animation:
+    serverFloatOne
+    4.2s
+    ease-in-out
+    infinite;
+}
+
+
+.service-shell.is-active
+.server-two {
+  animation:
+    serverFloatTwo
+    4.7s
+    ease-in-out
+    infinite;
+}
+
+
+.backend-db {
+  position: absolute;
+
+  left: 18%;
+  bottom: 7%;
+
+  width: 34%;
+  height: 29%;
+}
+
+
+.db-top,
+.db-bottom {
+  position: absolute;
+
+  left: 0;
+
+  width: 100%;
+  height: 29%;
+
+  border-radius: 50%;
+
+  border:
+    1px solid
+    var(--card-ink);
+}
+
+
+.db-top {
+  top: 0;
+}
+
+
+.db-body {
+  position: absolute;
+
+  left: 0;
+  top: 14%;
+
+  width: 100%;
+  height: 69%;
+
+  border-left:
+    1px solid
+    var(--card-ink);
+
+  border-right:
+    1px solid
+    var(--card-ink);
+}
+
+
+.db-bottom {
+  bottom: 0;
+}
+
+
+.backend-path {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+}
+
+
+.backend-path path {
+  fill: none;
+
+  stroke:
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      25%,
+      transparent
+    );
+
+  stroke-width: 1;
+
+  stroke-dasharray:
+    6
+    8;
+
+  vector-effect:
+    non-scaling-stroke;
+}
+
+
+.service-shell.is-active
+.backend-path path {
+  animation:
+    backendDash
+    2.4s
+    linear
+    infinite;
+}
+
+
+.backend-packet {
+  position: absolute;
+
+  width: 9px;
+  height: 9px;
+
+  border-radius: 50%;
+
+  background:
+    var(--card-accent);
+
+  box-shadow:
+    0
+    0
+    0
+    6px
+    color-mix(
+      in srgb,
+      var(--card-accent)
+      12%,
+      transparent
+    );
+}
+
+
+.packet-one {
+  left: 38%;
+  top: 31%;
+}
+
+
+.packet-two {
+  right: 18%;
+  bottom: 20%;
+}
+
+
+.service-shell.is-active
+.packet-one {
+  animation:
+    packetOne
+    2.7s
+    ease-in-out
+    infinite;
+}
+
+
+.service-shell.is-active
+.packet-two {
+  animation:
+    packetTwo
+    3.1s
+    ease-in-out
+    infinite;
+}
+
+
+/* =========================================================
+   BOTTOM
+========================================================= */
+
+.service-card-bottom {
+  position: relative;
+
+  z-index: 8;
+
+  display: grid;
+
+  grid-template-columns:
+    1fr
+    auto;
+
+  gap: 34px;
+
+  align-items: end;
+
+  padding-top: 15px;
+
+  border-top:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      14%,
+      transparent
+    );
+
+  opacity: 0;
+
+  transform:
+    translateY(20px);
+
+  transition:
+    opacity
+    0.55s
+    0.44s,
+    transform
+    0.72s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    )
+    0.44s;
+}
+
+
+.service-shell.is-active
+.service-card-bottom {
+  opacity: 1;
+
+  transform:
+    translateY(0);
+}
+
+
+/* =========================================================
+   INCLUDED
+========================================================= */
+
+.service-includes {
+  display: grid;
+
+  grid-template-columns:
+    78px
+    1fr;
+
+  gap: 21px;
+
+  align-items: start;
+}
+
+
+.service-includes-title {
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 6px;
+
+  letter-spacing: 0.15em;
+
+  color:
+    var(--card-muted);
+}
+
+
+.service-includes-list {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(
+        160px,
+        1fr
+      )
+    );
+
+  gap:
+    8px
+    22px;
+}
+
+
+.service-includes-list
+span {
+  display: flex;
+
+  gap: 9px;
+
+  font-size:
+    clamp(
+      10px,
+      0.8vw,
+      13px
+    );
+
+  color:
+    var(--card-ink);
+}
+
+
+.service-includes-list i {
+  font-style: normal;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 5px;
+
+  color:
+    var(--card-accent);
+}
+
+
+/* =========================================================
+   CTA
+========================================================= */
+
+.service-action {
+  position: relative;
+
+  min-width: 225px;
+
+  padding:
+    14px
+    0
+    10px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 22px;
+
+  color:
+    var(--card-ink);
+
+  text-decoration: none;
+
+  border-bottom:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      34%,
+      transparent
+    );
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 7px;
+
+  font-weight: 500;
+
+  letter-spacing: 0.12em;
+}
+
+
+.service-action::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  bottom: -1px;
+
+  width: 100%;
+  height: 2px;
+
+  background:
+    var(--card-accent);
+
+  transform:
+    scaleX(0);
+
+  transform-origin:
+    right;
+
+  transition:
+    transform
+    0.5s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    );
+}
+
+
+.service-action:hover::before {
+  transform:
+    scaleX(1);
+
+  transform-origin: left;
+}
+
+
+.service-action strong {
+  font-size: 17px;
+
+  transition:
+    transform
+    0.4s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    );
+}
+
+
+.service-action:hover
+strong {
+  transform:
+    translate(
+      5px,
+      -5px
+    );
+}
+
+
+/* =========================================================
+   INSPECT MODE
+========================================================= */
+
+.service-inspect {
+  position: absolute;
+
+  z-index: 30;
+
+  right:
+    clamp(
+      20px,
+      3vw,
+      45px
+    );
+
+  top:
+    clamp(
+      76px,
+      7vw,
+      100px
+    );
+
+  bottom:
+    clamp(
+      78px,
+      7vw,
+      100px
+    );
+
+  width:
+    min(
+      47%,
+      600px
+    );
+
+  padding:
+    clamp(
+      22px,
+      2.4vw,
+      34px
+    );
+
+  display: grid;
+
+  grid-template-rows:
+    auto
+    1fr
+    auto;
+
+  background:
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      94%,
+      transparent
+    );
+
+  color:
+    var(--card-bg);
+
+  border-radius: 18px;
+
+  box-shadow:
+    0
+    35px
+    90px
+    rgba(0, 0, 0, 0.28);
+
+  opacity: 0;
+
+  visibility: hidden;
+
+  transform:
+    translateX(60px)
+    scale(0.96);
+
+  transition:
+    opacity
+    0.4s ease,
+    visibility
+    0.4s ease,
+    transform
+    0.58s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    );
+}
+
+
+.service-card.is-inspecting
+.service-inspect {
+  opacity: 1;
+
+  visibility: visible;
+
+  transform:
+    translateX(0)
+    scale(1);
+}
+
+
+/* INSPECT HEAD */
+
+.service-inspect-head {
+  display: flex;
+
+  align-items: flex-start;
+
+  justify-content: space-between;
+
+  gap: 20px;
+
+  padding-bottom: 18px;
+
+  border-bottom:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-bg)
+      15%,
+      transparent
+    );
+}
+
+
+.service-inspect-head
+span {
+  display: block;
+
+  margin-bottom: 7px;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 6px;
+
+  letter-spacing: 0.15em;
+
+  color:
+    var(--card-accent);
+}
+
+
+.service-inspect-head
+strong {
+  font-family:
+    "Manrope",
+    sans-serif;
+
+  font-size:
+    clamp(
+      17px,
+      1.6vw,
+      24px
+    );
+
+  font-weight: 600;
+}
+
+
+.service-inspect-head
+button {
+  width: 34px;
+  height: 34px;
+
+  flex-shrink: 0;
+
+  display: grid;
+
+  place-items: center;
+
+  padding: 0;
+
+  border:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-bg)
+      20%,
+      transparent
+    );
+
+  border-radius: 50%;
+
+  background: transparent;
+
+  color:
+    var(--card-bg);
+
+  font-size: 19px;
+
+  cursor: pointer;
+
+  transition:
+    transform
+    0.35s ease,
+    background
+    0.3s ease;
+}
+
+
+.service-inspect-head
+button:hover {
+  transform:
+    rotate(90deg);
+
+  background:
+    color-mix(
+      in srgb,
+      var(--card-bg)
+      10%,
+      transparent
+    );
+}
+
+
+/* INSPECT GRID */
+
+.service-inspect-grid {
+  display: grid;
+
+  align-content: center;
+
+  grid-template-columns:
+    repeat(
+      2,
+      1fr
+    );
+
+  gap: 10px;
+
+  padding:
+    20px
+    0;
+}
+
+
+.inspect-item {
+  min-height: 105px;
+
+  padding: 15px;
+
+  border:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-bg)
+      13%,
+      transparent
+    );
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content:
+    space-between;
+
+  opacity: 0;
+
+  transform:
+    translateY(18px);
+
+  transition:
+    opacity
+    0.45s,
+    transform
+    0.55s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    );
+}
+
+
+.service-card.is-inspecting
+.inspect-item {
+  opacity: 1;
+
+  transform:
+    translateY(0);
+}
+
+
+.service-card.is-inspecting
+.inspect-item:nth-child(1) {
+  transition-delay:
+    0.1s;
+}
+
+
+.service-card.is-inspecting
+.inspect-item:nth-child(2) {
+  transition-delay:
+    0.16s;
+}
+
+
+.service-card.is-inspecting
+.inspect-item:nth-child(3) {
+  transition-delay:
+    0.22s;
+}
+
+
+.service-card.is-inspecting
+.inspect-item:nth-child(4) {
+  transition-delay:
+    0.28s;
+}
+
+
+.inspect-item span {
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 6px;
+
+  color:
+    var(--card-accent);
+}
+
+
+.inspect-item strong {
+  font-family:
+    "Manrope",
+    sans-serif;
+
+  font-size:
+    clamp(
+      13px,
+      1.2vw,
+      18px
+    );
+
+  line-height: 1.25;
+
+  font-weight: 500;
+}
+
+
+/* INSPECT FOOT */
+
+.service-inspect-foot {
+  padding-top: 16px;
+
+  border-top:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-bg)
+      15%,
+      transparent
+    );
+
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 6px;
+
+  letter-spacing: 0.12em;
+}
+
+
+.service-inspect-foot
+> span {
+  opacity: 0.48;
+}
+
+
+.service-inspect-foot a {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  color:
+    var(--card-bg);
+
+  text-decoration: none;
+}
+
+
+.service-inspect-foot
+a strong {
+  color:
+    var(--card-accent);
+
+  font-size: 14px;
+}
+
+
+/* =========================================================
+   CORNERS
+========================================================= */
+
+.service-corner {
+  position: absolute;
+
+  width: 65px;
+  height: 65px;
+
+  pointer-events: none;
+}
+
+
+.service-corner-a {
+  right: -1px;
+  top: -1px;
+
+  border-top:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      17%,
+      transparent
+    );
+
+  border-right:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      17%,
+      transparent
+    );
+}
+
+
+.service-corner-b {
+  left: -1px;
+  bottom: -1px;
+
+  border-left:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      17%,
+      transparent
+    );
+
+  border-bottom:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--card-ink)
+      17%,
+      transparent
+    );
+}
+
+
+/* =========================================================
+   CURTAIN — REPLAYS WITH SCROLL
+========================================================= */
+
+.service-reveal-curtain {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 50;
+
+  pointer-events: none;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      4,
+      1fr
+    );
+}
+
+
+.service-reveal-curtain
+span {
+  background:
+    var(--card-accent);
+
+  transform:
+    translateY(0);
+
+  transition:
+    transform
+    0.78s
+    cubic-bezier(
+      0.76,
+      0,
+      0.24,
+      1
+    );
+}
+
+
+/*
+  لأنها مرتبطة بـ is-active
+  ترجع مكانها لما الكارت يخرج
+  وبالتالي تشتغل من جديد لو رجعتله.
+*/
+
+.service-shell.is-active
+.service-reveal-curtain
+span {
+  transform:
+    translateY(-102%);
+}
+
+
+.service-reveal-curtain
+span:nth-child(2) {
+  transition-delay:
+    0.045s;
+}
+
+
+.service-reveal-curtain
+span:nth-child(3) {
+  transition-delay:
+    0.09s;
+}
+
+
+.service-reveal-curtain
+span:nth-child(4) {
+  transition-delay:
+    0.135s;
+}
+
+
+/* =========================================================
+   OUTRO
+========================================================= */
+
+.services-outro {
+  min-height: 42svh;
+
+  padding:
+    70px
+    clamp(
+      20px,
+      5vw,
+      80px
+    );
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: center;
+  align-items: center;
+
+  gap: 25px;
+
+  text-align: center;
+}
+
+
+.services-outro
+> span {
+  font-family:
+    "IBM Plex Mono",
+    monospace;
+
+  font-size: 7px;
+
+  letter-spacing: 0.17em;
+
+  color:
+    rgba(
+      243,
+      239,
+      231,
+      0.4
+    );
+}
+
+
+.services-outro a {
+  display: flex;
+
+  align-items: center;
+
+  gap: 18px;
+
+  color:
+    #f3efe7;
+
+  text-decoration: none;
+
+  font-family:
+    "Manrope",
+    sans-serif;
+
+  font-size:
+    clamp(
+      38px,
+      5vw,
+      72px
+    );
+
+  line-height: 1;
+
+  font-weight: 600;
+
+  letter-spacing: -0.06em;
+}
+
+
+.services-outro
+strong {
+  color: #ffb65c;
+
+  font-size: 0.55em;
+
+  transition:
+    transform
+    0.4s
+    cubic-bezier(
+      0.16,
+      1,
+      0.3,
+      1
+    );
+}
+
+
+.services-outro a:hover
+strong {
+  transform:
+    translate(
+      7px,
+      -7px
+    );
+}
+
+
+/* =========================================================
+   ANIMATIONS
+========================================================= */
+
+@keyframes slowSpin {
+  to {
+    transform:
+      rotate(360deg);
+  }
+}
+
+
+@keyframes slowSpinReverse {
+  to {
+    transform:
+      rotate(-360deg);
+  }
+}
+
+
+@keyframes inspectPulse {
+  0% {
+    box-shadow:
+      0
+      0
+      0
+      0
+      color-mix(
+        in srgb,
+        var(--card-accent)
+        38%,
+        transparent
+      );
+  }
+
+  100% {
+    box-shadow:
+      0
+      0
+      0
+      12px
+      transparent;
+  }
+}
+
+
+@keyframes webLineOne {
+  0%,
+  100% {
+    width: 93px;
+  }
+
+  50% {
+    width: 112px;
+  }
+}
+
+
+@keyframes webLineTwo {
+  0%,
+  100% {
+    width: 66px;
+  }
+
+  50% {
+    width: 91px;
+  }
+}
+
+
+@keyframes webButton {
+  0%,
+  100% {
+    transform:
+      scale(1);
+  }
+
+  50% {
+    transform:
+      scale(1.08);
+  }
+}
+
+
+@keyframes webCursor {
+  0% {
+    transform:
+      translate(
+        15px,
+        25px
+      )
+      rotate(-6deg);
+  }
+
+  43% {
+    transform:
+      translate(
+        -5px,
+        5px
+      )
+      rotate(0);
+  }
+
+  57% {
+    transform:
+      translate(
+        -5px,
+        5px
+      )
+      scale(0.87);
+  }
+
+  100% {
+    transform:
+      translate(
+        15px,
+        25px
+      )
+      rotate(-6deg);
+  }
+}
+
+
+@keyframes iconDotA {
+  0%,
+  100% {
+    transform:
+      translate(0, 0);
+  }
+
+  50% {
+    transform:
+      translate(
+        17px,
+        -12px
+      );
+  }
+}
+
+
+@keyframes iconDotB {
+  0%,
+  100% {
+    transform:
+      translate(0, 0);
+  }
+
+  50% {
+    transform:
+      translate(
+        -14px,
+        9px
+      );
+  }
+}
+
+
+@keyframes appShapeOne {
+  0%,
+  100% {
+    transform:
+      translate(
+        0,
+        0
+      )
+      rotate(-5deg);
+  }
+
+  50% {
+    transform:
+      translate(
+        11px,
+        9px
+      )
+      rotate(0);
+  }
+}
+
+
+@keyframes appShapeTwo {
+  0%,
+  100% {
+    transform:
+      translate(
+        0,
+        0
+      )
+      rotate(5deg);
+  }
+
+  50% {
+    transform:
+      translate(
+        -13px,
+        13px
+      )
+      rotate(0);
+  }
+}
+
+
+@keyframes appShapeThree {
+  0%,
+  100% {
+    transform:
+      translateY(0)
+      rotate(-3deg);
+  }
+
+  50% {
+    transform:
+      translateY(-15px)
+      rotate(3deg);
+  }
+}
+
+
+@keyframes appCorePulse {
+  0%,
+  100% {
+    transform:
+      scale(1);
+  }
+
+  50% {
+    transform:
+      scale(1.07);
+  }
+}
+
+
+@keyframes dashRotate {
+  to {
+    transform:
+      rotate(360deg);
+  }
+}
+
+
+@keyframes dashboardBar {
+  from {
+    transform:
+      scaleY(0.62);
+  }
+
+  to {
+    transform:
+      scaleY(1.08);
+  }
+}
+
+
+@keyframes dashDot {
+  0%,
+  100% {
+    transform:
+      scale(1);
+  }
+
+  50% {
+    transform:
+      scale(1.7);
+  }
+}
+
+
+@keyframes serverFloatOne {
+  0%,
+  100% {
+    transform:
+      translateY(0);
+  }
+
+  50% {
+    transform:
+      translateY(-11px);
+  }
+}
+
+
+@keyframes serverFloatTwo {
+  0%,
+  100% {
+    transform:
+      translateY(0);
+  }
+
+  50% {
+    transform:
+      translateY(12px);
+  }
+}
+
+
+@keyframes backendDash {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+
+@keyframes packetOne {
+  0%,
+  100% {
+    transform:
+      translate(0, 0);
+  }
+
+  50% {
+    transform:
+      translate(
+        47px,
+        23px
+      );
+  }
+}
+
+
+@keyframes packetTwo {
+  0%,
+  100% {
+    transform:
+      translate(0, 0);
+  }
+
+  50% {
+    transform:
+      translate(
+        -31px,
+        -23px
+      );
+  }
+}
+
+
+@keyframes introArrow {
+  0%,
+  100% {
+    transform:
+      translateY(0);
+  }
+
+  50% {
+    transform:
+      translateY(6px);
+  }
+}
+
+
+/* =========================================================
+   LAPTOP
+========================================================= */
+
+@media (
+  max-width: 1180px
+) {
+
+  .service-card {
+    height:
+      min(
+        84svh,
+        730px
+      );
+  }
+
+
+  .service-card-main {
+    grid-template-columns:
+      1fr
+      0.75fr;
+
+    gap: 25px;
+  }
+
+
+  .service-visual {
+    width:
+      min(
+        33vw,
+        370px
+      );
+  }
+
+
+  .service-copy h3 {
+    font-size:
+      clamp(
+        44px,
+        5.4vw,
+        74px
+      );
+  }
+
+
+  .service-includes-list {
+    grid-template-columns:
+      1fr;
+  }
+
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (
+  max-width: 900px
+) {
+
+  .services-intro {
+    min-height: 60svh;
+  }
+
+
+  .services-intro-content {
+    grid-template-columns: 1fr;
+
+    gap: 30px;
+  }
+
+
+  .service-shell {
+    height: 108svh;
+  }
+
+
+  .service-shell
+  +
+  .service-shell {
+    margin-top: -12svh;
+  }
+
+
+  .service-card {
+    top:
+      calc(
+        4svh +
+        var(--index) * 3px
+      );
+
+    width: 96vw;
+
+    height: 88svh;
+
+    min-height: 650px;
+  }
+
+
+  .service-card-main {
+    grid-template-columns:
+      1fr
+      0.66fr;
+  }
+
+
+  .service-card-bottom {
+    grid-template-columns: 1fr;
+
+    gap: 13px;
+  }
+
+
+  .service-action {
+    width: 100%;
+
+    min-width: 0;
+  }
+
+
+  .service-inspect {
+    width: 54%;
+  }
+
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (
+  max-width: 680px
+) {
+
+  .services-intro {
+    min-height: 64svh;
+
+    padding:
+      60px
+      16px;
+  }
+
+
+  .services-intro-top {
+    font-size: 5.5px;
+  }
+
+
+  .services-intro-content {
+    margin:
+      60px
+      0;
+
+    gap: 25px;
+  }
+
+
+  .services-intro h2 {
+    font-size:
+      clamp(
+        54px,
+        15.5vw,
+        80px
+      );
+  }
+
+
+  .services-intro-number {
+    font-size: 195px;
+  }
+
+
+  .services-stack {
+    padding:
+      2svh
+      7px
+      12svh;
+  }
+
+
+  .service-shell {
+    height: 112svh;
+  }
+
+
+  .service-shell
+  +
+  .service-shell {
+    margin-top: -14svh;
+  }
+
+
+  .service-card {
+    top:
+      calc(
+        8px +
+        var(--index) * 2px
+      );
+
+    width:
+      calc(
+        100vw -
+        14px
+      );
+
+    height:
+      calc(
+        100svh -
+        22px
+      );
+
+    min-height: 630px;
+
+    padding:
+      18px
+      16px;
+
+    border-radius: 20px;
+  }
+
+
+  .service-card-top {
+    grid-template-columns:
+      28px
+      1fr
+      auto;
+
+    gap: 8px;
+
+    font-size: 5.5px;
+  }
+
+
+  .service-card-main {
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: stretch;
+
+    gap: 9px;
+  }
+
+
+  .service-label {
+    margin-bottom: 13px;
+
+    font-size: 5.5px;
+  }
+
+
+  .service-copy h3 {
+    font-size:
+      clamp(
+        42px,
+        11.8vw,
+        59px
+      );
+  }
+
+
+  .service-description {
+    margin-top: 16px;
+
+    font-size: 10.5px;
+
+    line-height: 1.6;
+  }
+
+
+  .service-best {
+    margin-top: 14px;
+
+    grid-template-columns:
+      60px
+      1fr;
+
+    gap: 9px;
+
+    font-size: 5px;
+  }
+
+
+  /* ICON BACKGROUND */
+
+  .service-visual-button {
+    position: absolute;
+
+    right: -42px;
+
+    bottom: 106px;
+
+    width: 230px;
+
+    pointer-events: auto;
+  }
+
+
+  .service-visual {
+    width: 225px;
+
+    opacity: 0 !important;
+  }
+
+
+  .service-shell.is-active
+  .service-visual {
+    opacity: 0.24 !important;
+
+    transform:
+      rotate(-7deg)
+      scale(1);
+  }
+
+
+  .service-visual-button:hover
+  .service-visual {
+    transform:
+      rotate(-3deg)
+      scale(1.04);
+  }
+
+
+  .visual-label {
+    display: none;
+  }
+
+
+  .visual-click-indicator {
+    display: none;
+  }
+
+
+  /* BOTTOM */
+
+  .service-card-bottom {
+    position: relative;
+
+    z-index: 12;
+
+    gap: 10px;
+
+    padding-top: 11px;
+  }
+
+
+  .service-includes {
+    grid-template-columns: 1fr;
+
+    gap: 7px;
+  }
+
+
+  .service-includes-title {
+    font-size: 5.5px;
+  }
+
+
+  .service-includes-list {
+    grid-template-columns:
+      1fr
+      1fr;
+
+    gap:
+      5px
+      10px;
+  }
+
+
+  .service-includes-list
+  span {
+    font-size: 8.5px;
+
+    line-height: 1.35;
+  }
+
+
+  .service-action {
+    padding:
+      10px
+      0
+      7px;
+
+    font-size: 5.5px;
+  }
+
+
+  /* INSPECT FULL AREA */
+
+  .service-inspect {
+    left: 12px;
+    right: 12px;
+
+    top: 70px;
+    bottom: 66px;
+
+    width: auto;
+
+    padding: 18px;
+
+    border-radius: 15px;
+
+    transform:
+      translateY(35px)
+      scale(0.96);
+  }
+
+
+  .service-card.is-inspecting
+  .service-inspect {
+    transform:
+      translateY(0)
+      scale(1);
+  }
+
+
+  .service-inspect-grid {
+    grid-template-columns: 1fr;
+
+    gap: 7px;
+  }
+
+
+  .inspect-item {
+    min-height: 66px;
+
+    padding: 11px;
+  }
+
+
+  .service-inspect-foot {
+    font-size: 5px;
+  }
+
+
+  .services-outro {
+    min-height: 36svh;
+
+    padding:
+      60px
+      16px;
+  }
+
+
+  .services-outro a {
+    font-size:
+      clamp(
+        34px,
+        10vw,
+        52px
+      );
+  }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (
+  prefers-reduced-motion:
+    reduce
+) {
+
+  .projects-showcase *,
+  .projects-showcase *::before,
+  .projects-showcase *::after {
+    animation-duration:
+      0.01ms
+      !important;
+
+    animation-iteration-count:
+      1
+      !important;
+
+    transition-duration:
+      0.01ms
+      !important;
+  }
+
+}
