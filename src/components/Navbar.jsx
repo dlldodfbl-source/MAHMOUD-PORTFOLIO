@@ -47,7 +47,6 @@ function Navbar() {
   const navigate = useNavigate();
   const [projectsAvailable, setProjectsAvailable] = useState(false);
   const [splashVisible, setSplashVisible] = useState(location.pathname === "/");
-  const pendingHash = useRef(null);
   const [showLabels, setShowLabels] = useState(false);
   const barRef = useRef(null);
 
@@ -75,9 +74,6 @@ function Navbar() {
 
   useLayoutEffect(() => {
     let frame = null;
-    let scrollFrame = null;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    pendingHash.current = location.pathname === "/" ? location.hash : null;
     const sync = () => {
       frame = null;
       const splash = Boolean(document.querySelector(".splash"));
@@ -86,15 +82,7 @@ function Navbar() {
       const offset = splash ? 0 : Math.ceil(((barRef.current?.offsetTop || 0) + (barRef.current?.offsetHeight || 72)) + 16);
       document.documentElement.style.setProperty("--portfolio-nav-offset", offset + "px");
       setActiveSection(splash ? null : getActiveSection(location.pathname, barRef.current));
-      if (!splash && pendingHash.current) {
-        const target = document.getElementById(pendingHash.current.slice(1));
-        if (target) {
-          pendingHash.current = null;
-          scrollFrame = requestAnimationFrame(() => {
-            target.scrollIntoView({ behavior: reduced.matches ? "instant" : "smooth", block: "start" });
-          });
-        }
-      }
+
     };
     const schedule = () => { if (frame === null) frame = requestAnimationFrame(sync); };
     const selector = ".splash, #home, #services, #about, #projects";
@@ -118,7 +106,35 @@ function Navbar() {
       window.removeEventListener("resize", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
       if (frame !== null) cancelAnimationFrame(frame);
-      if (scrollFrame !== null) cancelAnimationFrame(scrollFrame);
+    };
+  }, [location.pathname]);
+
+  // Only a route/hash change can request navigation. Scroll/resize observers
+  // above update the indicator and header offset without scrolling the document.
+  useLayoutEffect(() => {
+    if (location.pathname !== "/" || !location.hash) return;
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    let frame = null;
+    let observer;
+    const resolveTarget = () => {
+      if (document.querySelector(".splash")) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      observer?.disconnect();
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+      });
+    };
+    // Direct links must wait for Home's splash to finish mounting its sections.
+    observer = new MutationObserver(resolveTarget);
+    observer.observe(document.getElementById("root"), { childList: true, subtree: true, attributes: true, attributeFilter: ["id"] });
+    resolveTarget();
+    return () => {
+      observer.disconnect();
+      if (frame !== null) cancelAnimationFrame(frame);
     };
   }, [location.pathname, location.hash, location.key]);
 

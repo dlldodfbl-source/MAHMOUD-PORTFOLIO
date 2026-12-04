@@ -2,6 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Run before React and the splash mount, before native restoration can race them.
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      const resetInitialHomeScroll = () => {
+        if (location.pathname === '/' && !location.hash) {
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        }
+      };
+      resetInitialHomeScroll();
+      window.addEventListener('pageshow', resetInitialHomeScroll);
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>mahmoud-portfolio</title>
