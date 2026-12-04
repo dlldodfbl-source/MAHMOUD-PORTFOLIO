@@ -15,16 +15,16 @@ function Home() {
       setShowSplash(false);
     }, 5500);
 
-    useLayoutEffect(() => {
+    return () => clearTimeout(timer);
+  }, []);
+
+  useLayoutEffect(() => {
     // The portfolio mounts after the splash; restore Home before its first paint.
     // Hash destinations are handled separately by Navbar after their targets mount.
     if (!showSplash && !window.location.hash) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
   }, [showSplash]);
-
-  return () => clearTimeout(timer);
-  }, []);
 
   return (
     <>

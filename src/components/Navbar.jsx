@@ -2,8 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "../styles/Navbar.css";
 
-// These are the existing home-page sections. Keep the projects destination
-// separate from #work, which belongs to the Services introduction.
 const navItems = [
   { id: "home", label: "Home", targets: ["home"] },
   { id: "services", label: "Services", targets: ["services"] },
@@ -11,6 +9,9 @@ const navItems = [
   { id: "projects", label: "Projects", targets: ["projects"] },
   { id: "contact", label: "Contact", targets: ["contact"], route: "/contact" },
 ];
+
+// Module lifetime = one page load. Route remounts must not reset navigation.
+let initialNavbarMounted = false;
 
 function NavIcon({ name }) {
   const paths = {
@@ -33,22 +34,47 @@ function findTarget(item) {
 
 function getActiveSection(pathname, bar) {
   if (/^\/contact\/?$/.test(pathname)) return "contact";
+  if (pathname !== "/") return null;
+  if (window.scrollY < 20 && document.getElementById("home")) return "home";
   const readingLine = Math.max((bar?.getBoundingClientRect().bottom || 72) + 16, window.innerHeight * .32);
-  return navItems.filter(item => !item.route).map(item => ({ item, node: findTarget(item) }))
+  return navItems.filter(item => !item.route)
+    .map(item => ({ item, node: findTarget(item) }))
     .filter(({ node }) => node)
     .map(({ item, node }) => ({ id: item.id, rect: node.getBoundingClientRect() }))
     .filter(({ rect }) => rect.height > 0 && rect.top <= readingLine && rect.bottom > readingLine)
     .sort((a, b) => b.rect.top - a.rect.top)[0]?.id || null;
 }
 
+function scrollToTop() {
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+}
+
+function scrollToTarget(target) {
+  if (!target) return;
+  target.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    block: "start",
+  });
+}
+
 function Navbar() {
-  const [activeSection, setActiveSection] = useState("home");
   const location = useLocation();
   const navigate = useNavigate();
+  const [activeSection, setActiveSection] = useState("home");
   const [projectsAvailable, setProjectsAvailable] = useState(false);
   const [splashVisible, setSplashVisible] = useState(location.pathname === "/");
   const [showLabels, setShowLabels] = useState(false);
   const barRef = useRef(null);
+  const initialHomePending = useRef(!initialNavbarMounted && location.pathname === "/");
+
+  // Disable browser scroll restoration while this global Navbar is mounted.
+  useLayoutEffect(() => {
+    initialNavbarMounted = true;
+    if (!("scrollRestoration" in window.history)) return;
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    return () => { window.history.scrollRestoration = previous; };
+  }, []);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -58,7 +84,6 @@ function Navbar() {
       stop();
       if (media.matches) { setShowLabels(true); return; }
       if (document.hidden) return;
-      // Give the entrance room to finish before the first icon-to-label flip.
       setShowLabels(false);
       timer = window.setInterval(() => setShowLabels(previous => !previous), 3200);
     };
@@ -72,36 +97,31 @@ function Navbar() {
     };
   }, []);
 
+  // Observers only update UI state and the header offset; never scroll.
   useLayoutEffect(() => {
     let frame = null;
     const sync = () => {
       frame = null;
-      const splash = Boolean(document.querySelector(".splash"));
+      const splash = location.pathname === "/" && Boolean(document.querySelector(".splash"));
       setSplashVisible(splash);
       setProjectsAvailable(Boolean(document.getElementById("projects")));
-      const offset = splash ? 0 : Math.ceil(((barRef.current?.offsetTop || 0) + (barRef.current?.offsetHeight || 72)) + 16);
-      document.documentElement.style.setProperty("--portfolio-nav-offset", offset + "px");
+      const offset = splash ? 0 : Math.ceil((barRef.current?.offsetTop || 0) + (barRef.current?.offsetHeight || 72) + 16);
+      document.documentElement.style.setProperty("--portfolio-nav-offset", `${offset}px`);
       setActiveSection(splash ? null : getActiveSection(location.pathname, barRef.current));
-
     };
     const schedule = () => { if (frame === null) frame = requestAnimationFrame(sync); };
-    const selector = ".splash, #home, #services, #about, #projects";
-    const observer = new MutationObserver(records => {
-      if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(node =>
-        node.nodeType === 1 && (node.matches(selector) || node.querySelector(selector))
-      ))) schedule();
-    });
-    observer.observe(document.getElementById("root"), { childList: true, subtree: true });
-    // Measure the fixed bar without its entrance transform changing the offset.
-    const sizeObserver = new ResizeObserver(schedule);
-    if (barRef.current) sizeObserver.observe(barRef.current);
+    const root = document.getElementById("root") || document.body;
+    const observer = new MutationObserver(schedule);
+    observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["id", "class"] });
+    const sizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
+    if (barRef.current) sizeObserver?.observe(barRef.current);
     sync();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.visualViewport?.addEventListener("resize", schedule);
     return () => {
       observer.disconnect();
-      sizeObserver.disconnect();
+      sizeObserver?.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
@@ -109,39 +129,60 @@ function Navbar() {
     };
   }, [location.pathname]);
 
-  // Only a route/hash change can request navigation. Scroll/resize observers
-  // above update the indicator and header offset without scrolling the document.
+  // Retain the existing splash scroll lock; release it when Home is ready.
   useLayoutEffect(() => {
-    if (location.pathname !== "/" || !location.hash) return;
-    let id;
-    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = splashVisible ? "hidden" : "auto";
+    return () => { document.body.style.overflow = previous; };
+  }, [splashVisible]);
+
+  // The initial page load always opens Hero, even with an old section hash.
+  // Later intentional navigation uses the requested section as normal.
+  useLayoutEffect(() => {
+    if (location.pathname !== "/") {
+      initialHomePending.current = false;
+      return;
+    }
     let frame = null;
-    let observer;
+    let observer = null;
+    let completed = false;
+    const root = document.getElementById("root") || document.body;
+
     const resolveTarget = () => {
-      if (document.querySelector(".splash")) return;
-      const target = document.getElementById(id);
-      if (!target) return;
-      observer?.disconnect();
-      if (frame !== null) return;
+      if (completed || frame !== null || document.querySelector(".splash")) return;
+      if (!document.getElementById("home")) return;
       frame = requestAnimationFrame(() => {
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        target.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+        frame = null;
+        if (completed || document.querySelector(".splash") || !document.getElementById("home")) return;
+        if (initialHomePending.current || !location.hash) {
+          completed = true;
+          observer?.disconnect();
+          initialHomePending.current = false;
+          // Unlock before resetting, not after a stale splash state update.
+          document.body.style.overflow = "auto";
+          scrollToTop();
+          setActiveSection("home");
+          if (location.hash) navigate("/", { replace: true });
+          return;
+        }
+        let id;
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch { completed = true; observer?.disconnect(); return; }
+        const target = document.getElementById(id);
+        if (!target) return;
+        completed = true;
+        observer?.disconnect();
+        scrollToTarget(target);
       });
     };
-    // Direct links must wait for Home's splash to finish mounting its sections.
     observer = new MutationObserver(resolveTarget);
-    observer.observe(document.getElementById("root"), { childList: true, subtree: true, attributes: true, attributeFilter: ["id"] });
+    observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "id"] });
     resolveTarget();
     return () => {
+      completed = true;
       observer.disconnect();
       if (frame !== null) cancelAnimationFrame(frame);
     };
-  }, [location.pathname, location.hash, location.key]);
-
-  useEffect(() => {
-    // The splash and Hero previously owned body scrolling; keep it correct on route changes.
-    document.body.style.overflow = splashVisible ? "hidden" : "auto";
-  }, [splashVisible, location.pathname]);
+  }, [location.pathname, location.hash, location.key, navigate]);
 
   const navigateTo = (event, item) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -150,13 +191,13 @@ function Navbar() {
     if (item.route) {
       if (location.pathname !== item.route) {
         navigate(item.route);
-        window.scrollTo({ top: 0, behavior: "instant" });
+        scrollToTop();
       }
       return;
     }
     const hash = "#" + item.targets[0];
     if (location.pathname === "/" && location.hash === hash) {
-      findTarget(item)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+      scrollToTarget(findTarget(item));
     } else navigate("/" + hash);
   };
 
@@ -169,20 +210,22 @@ function Navbar() {
         <div className={`floating-nav-track${activeIndex < 0 ? " track-hidden" : ""}`} aria-hidden="true">
           <span className="floating-nav-highlight" />
         </div>
-        {navItems.map((item, index) => (
-          <a key={item.id} href={item.id === "projects" && !projectsAvailable ? undefined : item.route || `/#${item.targets[0]}`}
-            role={item.id === "projects" && !projectsAvailable ? "link" : undefined}
-            aria-disabled={item.id === "projects" && !projectsAvailable ? true : undefined}
-            tabIndex={item.id === "projects" && !projectsAvailable ? -1 : undefined} className={`floating-nav-item${activeSection === item.id ? " is-current" : ""}`}
-            aria-label={item.label} aria-current={activeSection === item.id ? (item.id === "contact" ? "page" : "location") : undefined}
-            style={{ "--nav-index": index }}
-            onClick={event => navigateTo(event, item)}>
-            <span className="floating-nav-slot" aria-hidden="true">
-              <span className="floating-nav-icon"><NavIcon name={item.id} /></span>
-              <span className="floating-nav-label">{item.label}</span>
-            </span>
-          </a>
-        ))}
+        {navItems.map((item, index) => {
+          const disabled = item.id === "projects" && !projectsAvailable;
+          return (
+            <a key={item.id} href={disabled ? undefined : item.route || `/#${item.targets[0]}`}
+              role={disabled ? "link" : undefined} aria-disabled={disabled || undefined}
+              tabIndex={disabled ? -1 : undefined}
+              className={`floating-nav-item${activeSection === item.id ? " is-current" : ""}`}
+              aria-label={item.label} aria-current={activeSection === item.id ? (item.id === "contact" ? "page" : "location") : undefined}
+              style={{ "--nav-index": index }} onClick={event => navigateTo(event, item)}>
+              <span className="floating-nav-slot" aria-hidden="true">
+                <span className="floating-nav-icon"><NavIcon name={item.id} /></span>
+                <span className="floating-nav-label">{item.label}</span>
+              </span>
+            </a>
+          );
+        })}
       </nav>
     </header>
   );
