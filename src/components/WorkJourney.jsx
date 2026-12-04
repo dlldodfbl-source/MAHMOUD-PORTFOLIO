@@ -512,10 +512,11 @@ function WorkJourney() {
 
         <div className="journey-opening-main">
           <div className="journey-opening-copy">
-            <span className="journey-opening-kicker">HOW I GOT HERE</span>
+            <span className="journey-opening-kicker">MY JOURNEY</span>
             <h2 id="journey-title">
-              <RevealWords>NOT A STRAIGHT</RevealWords>
-              <RevealWords className="outline">LINE.</RevealWords>
+              <RevealWords>LEARNING.</RevealWords>
+              <RevealWords>BUILDING.</RevealWords>
+              <RevealWords className="outline">EVOLVING.</RevealWords>
             </h2>
           </div>
 
@@ -540,15 +541,10 @@ function WorkJourney() {
 
             <div className="journey-stat journey-stat-text">
               <strong>
-                FRONT
+                SOFTWARE
                 <br />
-                TO BACK.
+                ENGINEERING.
               </strong>
-              <span>
-                STILL
-                <br />
-                LEARNING.
-              </span>
             </div>
           </div>
         </div>
@@ -734,34 +730,6 @@ function WorkJourney() {
             })}
           </div>
 
-          <footer className="journey-finale">
-            <div className="journey-finale-top">
-              <span>2026 / PRESENT</span>
-              <span>NEXT CHAPTER</span>
-            </div>
-
-            <h2>
-              I’M NOT
-              <br />
-              <span>DONE YET.</span>
-            </h2>
-
-            <div className="journey-finale-bottom">
-              <p>
-                More products.
-                More problems to solve.
-                Better code every time.
-              </p>
-
-              <a href="#work">
-                SEE THE WORK
-                <span>↘️</span>
-              </a>
-            </div>
-
-            <div className="journey-finale-ring ring-a" aria-hidden="true" />
-            <div className="journey-finale-ring ring-b" aria-hidden="true" />
-          </footer>
         </div>
       </div>
     </section>

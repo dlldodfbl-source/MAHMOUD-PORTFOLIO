@@ -1347,109 +1347,6 @@
 }
 
 /* =========================================================
-   FINALE
-========================================================= */
-
-.journey-finale {
-  position: relative;
-  min-height: 90svh;
-  padding: clamp(70px, 9vw, 140px) clamp(20px, 5vw, 80px);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: #151515;
-  color: #f0ebdf;
-}
-
-.journey-finale-top {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  justify-content: space-between;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 7px;
-  letter-spacing: .16em;
-  color: rgba(240, 235, 223, .42);
-}
-
-.journey-finale h2 {
-  position: relative;
-  z-index: 4;
-  margin: 70px 0;
-  font-family: "Space Grotesk", "Arial Black", sans-serif;
-  font-size: clamp(70px, 11vw, 175px);
-  line-height: .76;
-  font-weight: 700;
-  letter-spacing: -.075em;
-}
-
-.journey-finale h2 span {
-  color: var(--active-color);
-  transition: color .5s ease;
-}
-
-.journey-finale-bottom {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 30px;
-}
-
-.journey-finale-bottom p {
-  max-width: 330px;
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.7;
-  color: rgba(240, 235, 223, .53);
-}
-
-.journey-finale-bottom a {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding-bottom: 10px;
-  color: #f0ebdf;
-  border-bottom: 1px solid rgba(240, 235, 223, .25);
-  text-decoration: none;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 8px;
-  letter-spacing: .14em;
-}
-
-.journey-finale-bottom a span {
-  color: var(--active-color);
-  font-size: 18px;
-  transition: transform .35s ease;
-}
-
-.journey-finale-bottom a:hover span { transform: translate(5px, 5px); }
-
-.journey-finale-ring {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid rgba(240, 235, 223, .07);
-}
-
-.ring-a {
-  width: 50vw;
-  height: 50vw;
-  right: -17vw;
-  top: -18vw;
-}
-
-.ring-b {
-  width: 26vw;
-  height: 26vw;
-  right: -3vw;
-  top: -5vw;
-  border-style: dashed;
-  animation: runnerOrbit 30s linear infinite;
-}
-
-/* =========================================================
    ANIMATIONS
 ========================================================= */
 
@@ -1786,20 +1683,6 @@
     width: 80px;
     height: 80px;
     right: -25px;
-  }
-
-  .journey-finale {
-    min-height: 70svh;
-    padding: 70px 16px;
-  }
-
-  .journey-finale h2 {
-    font-size: clamp(50px, 14vw, 78px);
-  }
-
-  .journey-finale-bottom {
-    flex-direction: column;
-    align-items: flex-start;
   }
 }
 

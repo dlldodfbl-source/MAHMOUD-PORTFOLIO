@@ -661,7 +661,7 @@ body {
   }
 
   70% {
-    top: 18%;
+    top: var(--icon-bounce-top, 18%);
 
     opacity: 1;
 
@@ -671,7 +671,7 @@ body {
   }
 
   100% {
-    top: 15%;
+    top: var(--icon-top, 15%);
 
     opacity: 1;
 
@@ -697,7 +697,7 @@ body {
   }
 
   70% {
-    top: 70%;
+    top: var(--icon-bounce-top, 70%);
 
     opacity: 1;
 
@@ -707,7 +707,7 @@ body {
   }
 
   100% {
-    top: 67%;
+    top: var(--icon-top, 67%);
 
     opacity: 1;
 
@@ -943,18 +943,50 @@ body {
     letter-spacing: 5px;
   }
 
+  .icons-layer {
+    --icon-size: clamp(32px, 10vw, 42px);
+    --icon-spacing: clamp(48px, 15vw, 64px);
+  }
+
   .drop-icon {
-    width: 45px;
-    height: 45px;
+    --icon-top: 12%;
+    --icon-bounce-top: 15%;
 
-    border-radius: 13px;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    left: calc(50% + var(--icon-column) * var(--icon-spacing) - var(--icon-size) / 2);
+    right: auto;
 
-    font-size: 20px;
+    border-radius: 12px;
+    font-size: clamp(16px, 5vw, 20px);
+  }
+
+  .icon1,
+  .icon5 {
+    --icon-column: -1.5;
+  }
+
+  .icon2,
+  .icon6 {
+    --icon-column: -0.5;
   }
 
   .icon3,
-  .icon4 {
-    display: none;
+  .icon7 {
+    --icon-column: 0.5;
+  }
+
+  .icon4,
+  .icon8 {
+    --icon-column: 1.5;
+  }
+
+  .icon5,
+  .icon6,
+  .icon7,
+  .icon8 {
+    --icon-top: 75%;
+    --icon-bounce-top: 78%;
   }
 
   .portfolio-text {
