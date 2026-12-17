@@ -41,6 +41,11 @@
 .projects-showcase .service-inspect-trigger {display:inline-flex;align-items:center;gap:7px;border:1px solid color-mix(in srgb,var(--card-ink) 26%,transparent);padding:7px 12px;border-radius:30px;color:var(--card-ink);font-size:11px;font-weight:600;background:color-mix(in srgb,var(--card-bg) 92%,var(--card-ink));transition:border-color .3s,background .3s}
 .projects-showcase .service-inspect-trigger svg {width:16px;height:16px;color:var(--card-accent)}
 .projects-showcase .service-visual-button:hover .service-inspect-trigger {border-color:var(--card-accent)}
+/* The artwork has its own aspect ratio and no positioned descendants outside
+   its SVG. Isolate SVG layout without clipping filters or changing sticky ancestors. */
+@media (max-width:680px) {
+ .projects-showcase .service-visual { contain:layout; }
+}
 /* The illustration materials inherit each card's own colors. */
 .projects-showcase .art-orbits {stroke:var(--art-edge);stroke-width:1;opacity:.65}
 .projects-showcase .art-outline {stroke:var(--art-edge);stroke-width:1.2}

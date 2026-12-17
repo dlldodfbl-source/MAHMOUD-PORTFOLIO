@@ -250,6 +250,20 @@
    FULL TRACK
 ========================================================= */
 
+/* Only the four parallax surfaces inherit per-frame progress. Registering the
+   property prevents every text span and skill chip from recalculating it. */
+@property --row-progress {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.journey-year::before,
+.journey-year-number,
+.journey-year-role,
+.journey-year-ghost {
+  --row-progress: inherit;
+}
+
 .journey-track {
   --journey-progress: 0;
   --journey-rail-start: 55svh;
@@ -716,12 +730,11 @@
   position: absolute;
   z-index: 30;
   left: 50%;
-  top: calc(var(--journey-progress) * 100%);
+  top: 0;
   width: 1px;
   height: 1px;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  will-change: top;
 }
 
 .journey-progress-runner-tail {
@@ -1028,8 +1041,8 @@
   min-width: 420px;
   min-height: 420px;
   right: -22vw;
-  top: calc(15% + var(--row-progress) * 22%);
-  transform: translateY(-50%);
+  top: 15%;
+  transform: translateY(calc(-50% + var(--row-progress) * var(--row-travel, 0px)));
   border-radius: 50%;
   background: radial-gradient(
     circle,

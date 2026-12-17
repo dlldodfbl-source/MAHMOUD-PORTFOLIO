@@ -1,17 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import portraitUrl from '../assets/mahmoud-img.png.jpeg';
 import { Link } from "react-router-dom";
 import { SiReact, SiNextdotjs, SiHtml5, SiDotnet, SiTypescript, SiFramer } from "react-icons/si";
 import { DiMsqlServer } from "react-icons/di";
 import "../styles/AboutMe.css";
-
-// Both filenames have been used in this project. Prefer the requested PNG.
-const portraits = import.meta.glob(
-  ["../assets/mahmoud-img.png", "../assets/mahmoud-img.png.jpeg", "../assets/mahmoud-img.jpeg", "../assets/mahmoud-about.jpeg"],
-  { eager: true, query: "?url", import: "default" }
-);
-const portraitUrl = portraits["../assets/mahmoud-img.png"] ||
-  portraits["../assets/mahmoud-img.png.jpeg"] || portraits["../assets/mahmoud-img.jpeg"] ||
-  portraits["../assets/mahmoud-about.jpeg"];
 
 const tech = {
   react: { name: "React", Logo: SiReact, color: "#61DAFB" },
@@ -94,6 +86,8 @@ function AboutMe() {
     const groups = [];
     let frame = null;
     let disposed = false;
+    let nearby = true;
+    let configured = false;
     const clamp = n => Math.max(0, Math.min(1, n));
 
     // Read only stable layout anchors. Animated transforms must never feed
@@ -118,8 +112,11 @@ function AboutMe() {
       const innerRect = inner.getBoundingClientRect();
       const gridRect = grid.getBoundingClientRect();
 
-      groups.forEach(group => {
-        const { top, bottom } = getBounds(group.node, innerRect, gridRect);
+      // offsetTop/offsetHeight can flush style. Read every anchor before
+      // scrubbing any Web Animation currentTime.
+      const bounds = groups.map(group => getBounds(group.node, innerRect, gridRect));
+      groups.forEach((group, index) => {
+        const { top, bottom } = bounds[index];
         const isGrid = group.node.parentElement === grid;
         // Use most of the visible travel for the main assembly, not just
         // the small strip at the bottom of the screen.
@@ -135,14 +132,17 @@ function AboutMe() {
         }
         if (Math.abs(progress - group.progress) < .0001) return;
         group.progress = progress;
-        group.effects.forEach(({ animation, from, to }) => {
-          animation.currentTime = clamp((progress - from) / (to - from)) * 1000;
+        group.effects.forEach(effect => {
+          const time = clamp((progress - effect.from) / (effect.to - effect.from)) * 1000;
+          if (time === effect.time) return;
+          effect.animation.currentTime = time;
+          effect.time = time;
         });
       });
     }
 
     function schedule() {
-      if (!disposed && frame === null) frame = requestAnimationFrame(update);
+      if (!disposed && nearby && !document.hidden && frame === null) frame = requestAnimationFrame(update);
     }
 
     function reset() {
@@ -153,6 +153,7 @@ function AboutMe() {
     }
 
     function configure() {
+      configured = true;
       reset();
       section.classList.toggle("about-motion", !reduced.matches);
       if (reduced.matches) return;
@@ -164,7 +165,7 @@ function AboutMe() {
           const animation = target.animate(keyframes, { duration: 1000, fill: "both", easing });
           animation.pause();
           animation.currentTime = 0;
-          group.effects.push({ animation, from, to });
+          group.effects.push({ animation, from, to, time: 0 });
         };
 
         if (node.matches(".about-stack-heading")) {
@@ -256,7 +257,14 @@ function AboutMe() {
       update();
     }
 
-    configure();
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (!configured && entry.isIntersecting) configure();
+      // Paint the clamped exit state once, then stop handling distant scrolls.
+      nearby = true;
+      schedule();
+      nearby = entry.isIntersecting;
+    }, { rootMargin: '150px 0px' });
+    visibility.observe(section);
     // Capture scroll events from nested scroll containers as well as the page.
     window.addEventListener("scroll", schedule, { passive: true, capture: true });
     window.addEventListener("resize", schedule);
@@ -272,6 +280,7 @@ function AboutMe() {
 
     return () => {
       disposed = true;
+      visibility.disconnect();
       observer?.disconnect();
       window.removeEventListener("scroll", schedule, true);
       window.removeEventListener("resize", schedule);

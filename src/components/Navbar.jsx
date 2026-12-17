@@ -100,31 +100,38 @@ function Navbar() {
   // Observers only update UI state and the header offset; never scroll.
   useLayoutEffect(() => {
     let frame = null;
+    let offsetDirty = true;
     const sync = () => {
       frame = null;
       const splash = location.pathname === "/" && Boolean(document.querySelector(".splash"));
       setSplashVisible(splash);
       setProjectsAvailable(Boolean(document.getElementById("projects")));
-      const offset = splash ? 0 : Math.ceil((barRef.current?.offsetTop || 0) + (barRef.current?.offsetHeight || 72) + 16);
-      document.documentElement.style.setProperty("--portfolio-nav-offset", `${offset}px`);
       setActiveSection(splash ? null : getActiveSection(location.pathname, barRef.current));
+      if (offsetDirty) {
+        const offset = splash ? 0 : Math.ceil((barRef.current?.offsetTop || 0) + (barRef.current?.offsetHeight || 72) + 16);
+        document.documentElement.style.setProperty("--portfolio-nav-offset", `${offset}px`);
+        offsetDirty = false;
+      }
     };
     const schedule = () => { if (frame === null) frame = requestAnimationFrame(sync); };
     const root = document.getElementById("root") || document.body;
-    const observer = new MutationObserver(schedule);
-    observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["id", "class"] });
-    const sizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
+    const invalidate = () => { offsetDirty = true; schedule(); };
+    const observer = new MutationObserver(records => {
+      if (records.some(record => record.type === 'attributes' || [...record.addedNodes, ...record.removedNodes].some(node => node.nodeType === 1))) invalidate();
+    });
+    observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["id"] });
+    const sizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(invalidate) : null;
     if (barRef.current) sizeObserver?.observe(barRef.current);
     sync();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    window.visualViewport?.addEventListener("resize", schedule);
+    window.addEventListener("resize", invalidate);
+    window.visualViewport?.addEventListener("resize", invalidate);
     return () => {
       observer.disconnect();
       sizeObserver?.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      window.visualViewport?.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", invalidate);
+      window.visualViewport?.removeEventListener("resize", invalidate);
       if (frame !== null) cancelAnimationFrame(frame);
     };
   }, [location.pathname]);

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { memo, useEffect, useId, useRef, useState } from "react";
 import "../styles/ProjectsShowcase.css";
 
 /* All artwork is live SVG: no images, no animation dependencies. */
@@ -133,6 +133,7 @@ function ServicesHeading() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let nearby = true;
+    let previousProgress = -1;
 
     const update = () => {
       frame = 0;
@@ -141,6 +142,8 @@ function ServicesHeading() {
       // Assemble between the lower viewport and its center on every screen size.
       const center = rect.top + rect.height / 2;
       const progress = motion.matches ? 1 : Math.max(0, Math.min(1, (viewport * .9 - center) / (viewport * .46)));
+      if (progress === previousProgress) return;
+      previousProgress = progress;
       letters.forEach((letter, index) => {
         const local = Math.max(0, Math.min(1, progress * 1.45 - index * .064));
         const remaining = 1 - local * local * (3 - 2 * local);
@@ -191,17 +194,21 @@ function ActionIcon({kind="calendar"}) {
 }
 function BookingLink({children,className="service-action"}) {return <a className={className} href="/booking"><span>{children}</span><span className="service-action-icon"><ActionIcon/></span></a>}
 
+const ServiceArtwork = memo(function ServiceArtwork({ Icon }) {
+  return <Icon />;
+});
+
 function ProjectsShowcase() {
   const cardRefs = useRef([]);
   const inspectTriggers = useRef([]);
   const inspectCloseRefs = useRef([]);
-  const [revealed, setRevealed] = useState(() => new Set());
+  const [revealed, setRevealed] = useState(() => new Set('IntersectionObserver' in window ? [] : services.map((_, i) => i)));
   const [inspectIndex, setInspectIndex] = useState(null);
 
   // The reveal is latched for this mounted page. It is independent of sticky positioning.
   useEffect(() => {
     const cards = cardRefs.current.filter(Boolean);
-    if (!('IntersectionObserver' in window)) {setRevealed(new Set(services.map((_,i)=>i)));return;}
+    if (!('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver(entries => {
       const entering = entries.filter(e=>e.isIntersecting && e.intersectionRect.height > 0);
       if (!entering.length) return;
@@ -256,7 +263,7 @@ function ProjectsShowcase() {
                 <div className="service-best"><span>BEST FOR</span><strong>{service.bestFor}</strong></div>
               </div>
               <button type="button" className="service-visual-button" aria-label={`Inspect ${service.label}`} aria-expanded={isInspecting} aria-controls={`service-inspect-${index}`} onClick={e=>toggleInspect(index,e)}>
-                <div className="service-visual"><Icon/></div>
+                <div className="service-visual"><ServiceArtwork Icon={Icon}/></div>
                 <span className="service-inspect-trigger"><ActionIcon kind="inspect"/> Explore details</span>
               </button>
             </div>

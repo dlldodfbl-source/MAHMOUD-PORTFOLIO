@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import "../styles/Hero.css";
 
 const HOVER_DELAY = 240;
@@ -105,7 +105,7 @@ const annotations = [
   { key: "data", title: "Database", detail: "Data Management" },
 ];
 
-function HeroStack() {
+const HeroStack = memo(function HeroStack() {
   return (
     <section className="hero-stage-wrapper hero-scroll-watch" data-reveal aria-label="How a web system is built">
       <div className="hero-stage">
@@ -138,7 +138,7 @@ function HeroStack() {
       </div>
     </section>
   );
-}
+});
 
 function Hero() {
   const [active, setActive] = useState(null);
@@ -149,6 +149,7 @@ function Hero() {
   const touchMode = useRef(false);
   const serviceButtons = useRef({});
   const suppressFocus = useRef(false);
+  const focusFrame = useRef(null);
 
   const cancelTimers = () => {
     clearTimeout(openTimer.current);
@@ -184,7 +185,8 @@ function Hero() {
     if (event.detail === 0) {
       keyboardMode.current = true;
       setActive(key);
-      requestAnimationFrame(() => {
+      focusFrame.current = requestAnimationFrame(() => {
+        focusFrame.current = null;
         document
           .getElementById(`hero-panel-${key}`)
           ?.querySelector(".hero-reveal-cta")
@@ -227,28 +229,43 @@ function Hero() {
       document.body.style.overflow = oldOverflow;
       clearTimeout(openTimer.current);
       clearTimeout(closeTimer.current);
+      if (focusFrame.current !== null) cancelAnimationFrame(focusFrame.current);
     };
   }, []);
 
   useEffect(() => {
     const hero = heroRef.current;
     if (!hero || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const stage = hero.querySelector('.hero-stage-wrapper');
+    let frame = null;
+    let pointer = null;
+
+    const paint = () => {
+      frame = null;
+      if (!pointer) return;
+      const rect = hero.getBoundingClientRect();
+      stage.style.setProperty("--stage-x", `${(((pointer.x - rect.left) / rect.width) - 0.5) * 10}px`);
+      stage.style.setProperty("--stage-y", `${(((pointer.y - rect.top) / rect.height) - 0.5) * 7}px`);
+    };
 
     const move = (event) => {
       if (event.pointerType !== "mouse" || usesTap()) return;
-      const rect = hero.getBoundingClientRect();
-      hero.style.setProperty("--stage-x", `${(((event.clientX - rect.left) / rect.width) - 0.5) * 10}px`);
-      hero.style.setProperty("--stage-y", `${(((event.clientY - rect.top) / rect.height) - 0.5) * 7}px`);
+      pointer = { x: event.clientX, y: event.clientY };
+      if (frame === null) frame = requestAnimationFrame(paint);
     };
 
     const reset = () => {
-      hero.style.setProperty("--stage-x", "0px");
-      hero.style.setProperty("--stage-y", "0px");
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      pointer = null;
+      stage.style.setProperty("--stage-x", "0px");
+      stage.style.setProperty("--stage-y", "0px");
     };
 
     hero.addEventListener("pointermove", move);
     hero.addEventListener("pointerleave", reset);
     return () => {
+      if (frame !== null) cancelAnimationFrame(frame);
       hero.removeEventListener("pointermove", move);
       hero.removeEventListener("pointerleave", reset);
     };

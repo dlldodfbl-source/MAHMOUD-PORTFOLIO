@@ -150,7 +150,6 @@
 .hero-scroll { flex-direction:column; justify-self:center; }
 .hero-footer-work { justify-self:end; }
 
-.hero-scroll-watch { will-change:transform, opacity; }
 
 @keyframes heroIntro { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
 @keyframes heroMagneticAssembly {

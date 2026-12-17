@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import "../styles/WorkJourney.css";
 
 /* =========================================================
@@ -102,7 +102,7 @@ function ChaosCounter({ value, suffix = "+", active }) {
    WORD REVEAL
 ========================================================= */
 
-function RevealWords({ children, className = "" }) {
+const RevealWords = memo(function RevealWords({ children, className = "" }) {
   const words = typeof children === "string" ? children.split(" ") : [];
 
   return (
@@ -114,7 +114,7 @@ function RevealWords({ children, className = "" }) {
       ))}
     </span>
   );
-}
+});
 
 /* =========================================================
    COMPONENT
@@ -182,6 +182,7 @@ function WorkJourney() {
 
   useEffect(() => {
     let raf = null;
+    let previousActive = 0;
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -192,10 +193,16 @@ function WorkJourney() {
       let closest = 0;
       let closestDistance = Infinity;
 
+      // Finish all geometry reads before changing any row's styles.
+      const measurements = rowRefs.current.map(row => row?.getBoundingClientRect());
       rowRefs.current.forEach((row, index) => {
         if (!row) return;
 
-        const rowRect = row.getBoundingClientRect();
+        const rowRect = measurements[index];
+        const travel = `${(rowRect.height - 1) * .22}px`;
+        if (row.style.getPropertyValue('--row-travel') !== travel) {
+          row.style.setProperty('--row-travel', travel);
+        }
         const rowCenter = rowRect.top + rowRect.height / 2;
         const distance = Math.abs(rowCenter - viewport * 0.48);
 
@@ -209,11 +216,17 @@ function WorkJourney() {
             (viewport * 0.88 - rowRect.top) /
             (rowRect.height + viewport * 0.3);
           const localProgress = Math.max(0, Math.min(1, localRaw));
-          row.style.setProperty("--row-progress", localProgress);
+          const value = localProgress.toFixed(5);
+          if (row.style.getPropertyValue("--row-progress") !== value) {
+            row.style.setProperty("--row-progress", value);
+          }
         }
       });
 
-      setActiveIndex((current) => (current === closest ? current : closest));
+      if (closest !== previousActive) {
+        previousActive = closest;
+        setActiveIndex(closest);
+      }
       raf = null;
     };
 
@@ -249,6 +262,11 @@ function WorkJourney() {
     if (!track) return;
 
     const motion = progressMotionRef.current;
+    const fill = track.querySelector('.journey-progress-axis-fill');
+    const runner = track.querySelector('.journey-progress-runner');
+    let lastValue = -1;
+    let lastPercent = -1;
+    let targetDirty = false;
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -257,6 +275,8 @@ function WorkJourney() {
 
     let geometryRaf = null;
     let cancelled = false;
+    let viewportHeight = window.visualViewport?.height || window.innerHeight;
+    let viewportOffset = window.visualViewport?.offsetTop || 0;
 
     const geometry = {
       startDocumentY: 0,
@@ -268,13 +288,9 @@ function WorkJourney() {
       window.scrollY || window.pageYOffset || 0;
 
     const getViewportDocumentAnchor = () => {
-      const viewport = window.visualViewport;
-      const viewportHeight = viewport?.height || window.innerHeight;
-      const viewportOffsetTop = viewport?.offsetTop || 0;
-
       return (
         getScrollY() +
-        viewportOffsetTop +
+        viewportOffset +
         viewportHeight * 0.48
       );
     };
@@ -302,6 +318,10 @@ function WorkJourney() {
       const start = firstDocumentCenter - trackDocumentTop;
       const end = lastDocumentCenter - trackDocumentTop;
       const length = Math.max(1, end - start);
+      const rowCenters = rowRefs.current.map(row => {
+        const rect = row?.getBoundingClientRect();
+        return rect ? rect.top + scrollY + rect.height / 2 : null;
+      });
 
       geometry.startDocumentY = firstDocumentCenter;
       geometry.endDocumentY = lastDocumentCenter;
@@ -314,9 +334,7 @@ function WorkJourney() {
         const node = progressNodeRefs.current[index];
         if (!row || !node) return;
 
-        const rowRect = row.getBoundingClientRect();
-        const rowDocumentCenter =
-          rowRect.top + scrollY + rowRect.height / 2;
+        const rowDocumentCenter = rowCenters[index];
 
         const position = clamp(
           (rowDocumentCenter - geometry.startDocumentY) / geometry.length
@@ -327,6 +345,8 @@ function WorkJourney() {
           `${position * 100}%`
         );
       });
+      lastValue = -1;
+      paint(motion.current);
     };
 
     const requestMeasureRail = () => {
@@ -351,12 +371,17 @@ function WorkJourney() {
     const paint = (value) => {
       const safeValue = clamp(value);
 
-      track.style.setProperty(
-        "--journey-progress",
-        safeValue.toFixed(5)
-      );
+      if (safeValue !== lastValue) {
+        // Scope animation state to the two moving elements, not every child
+        // in the timeline. Pixel translation preserves the rail's exact path.
+        fill.style.transform = `translateX(-50%) scaleY(${safeValue.toFixed(5)})`;
+        runner.style.transform = `translate(-50%, -50%) translateY(${(safeValue * geometry.length).toFixed(2)}px)`;
+        lastValue = safeValue;
+      }
 
       const percent = Math.round(safeValue * 100);
+      if (percent === lastPercent) return;
+      lastPercent = percent;
 
       if (progressValueRef.current) {
         progressValueRef.current.textContent = String(percent).padStart(2, "0");
@@ -371,6 +396,10 @@ function WorkJourney() {
     };
 
     const animate = () => {
+      if (targetDirty) {
+        motion.target = getTargetProgress();
+        targetDirty = false;
+      }
       const difference = motion.target - motion.current;
 
       if (prefersReducedMotion) {
@@ -391,7 +420,9 @@ function WorkJourney() {
     };
 
     const requestProgressUpdate = () => {
-      motion.target = getTargetProgress();
+      // Scroll listeners schedule only; layout-sensitive viewport reads belong
+      // in the frame callback, never in the input event's critical path.
+      targetDirty = true;
 
       if (motion.raf === null) {
         motion.raf = requestAnimationFrame(animate);
@@ -399,11 +430,10 @@ function WorkJourney() {
     };
 
     const handleResize = () => {
+      viewportHeight = window.visualViewport?.height || window.innerHeight;
+      viewportOffset = window.visualViewport?.offsetTop || 0;
       requestMeasureRail();
-
-      requestAnimationFrame(() => {
-        requestProgressUpdate();
-      });
+      requestProgressUpdate();
     };
 
     measureRail();
@@ -420,11 +450,11 @@ function WorkJourney() {
 
     const viewport = window.visualViewport;
 
-    viewport?.addEventListener("resize", requestProgressUpdate, {
+    viewport?.addEventListener("resize", handleResize, {
       passive: true,
     });
 
-    viewport?.addEventListener("scroll", requestProgressUpdate, {
+    viewport?.addEventListener("scroll", handleResize, {
       passive: true,
     });
 
@@ -458,8 +488,8 @@ function WorkJourney() {
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("orientationchange", handleResize);
 
-      viewport?.removeEventListener("resize", requestProgressUpdate);
-      viewport?.removeEventListener("scroll", requestProgressUpdate);
+      viewport?.removeEventListener("resize", handleResize);
+      viewport?.removeEventListener("scroll", handleResize);
 
       resizeObserver?.disconnect();
 
@@ -494,7 +524,6 @@ function WorkJourney() {
     <section
       id="journey"
       className="work-journey"
-      style={{ "--active-color": activeJourney.accent }}
       aria-labelledby="journey-title"
     >
       {/* =====================================================
@@ -588,7 +617,7 @@ function WorkJourney() {
             <span className="journey-progress-rail-shadow" aria-hidden="true" />
             <span className="journey-progress-rail-grid" aria-hidden="true" />
             <span className="journey-progress-axis-base" aria-hidden="true" />
-            <span className="journey-progress-axis-fill" aria-hidden="true" />
+            <span className="journey-progress-axis-fill" aria-hidden="true" style={{ '--active-color': activeJourney.accent }} />
 
             <div className="journey-progress-nodes">
               {journey.map((item, index) => {
@@ -629,7 +658,7 @@ function WorkJourney() {
               })}
             </div>
 
-            <div className="journey-progress-runner" aria-hidden="true">
+            <div className="journey-progress-runner" aria-hidden="true" style={{ '--active-color': activeJourney.accent }}>
               <span className="journey-progress-runner-tail" />
               <span className="journey-progress-runner-scan" />
               <span className="journey-progress-runner-ring ring-one" />

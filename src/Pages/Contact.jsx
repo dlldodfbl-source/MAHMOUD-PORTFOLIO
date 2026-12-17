@@ -168,8 +168,6 @@ const createUserMessage = (text, field) => ({
   field,
 });
 
-const wait = (ms) =>
-  new Promise((resolve) => setTimeout(resolve, ms));
 
 const onlyDigits = (value) => value.replace(/\D/g, "");
 
@@ -215,23 +213,24 @@ export default function Contact() {
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
   const introRan = useRef(false);
+  const pendingWaits = useRef(new Map());
+  const wait = (ms) => new Promise(resolve => {
+    const timer = setTimeout(() => {
+      pendingWaits.current.delete(timer);
+      resolve(true);
+    }, ms);
+    pendingWaits.current.set(timer, resolve);
+  });
 
   /* =========================================================
      INTRO
   ========================================================= */
 
-  useEffect(() => {
-    if (introRan.current) return;
-
-    introRan.current = true;
-    runIntro();
-  }, []);
-
   const runIntro = async () => {
     setMessages([]);
     setStarted(false);
 
-    await wait(550);
+    if (!await wait(550)) return;
     setStarted(true);
 
     await botSequence([
@@ -285,7 +284,7 @@ export default function Contact() {
   ) => {
     setTyping(true);
 
-    await wait(delay);
+    if (!await wait(delay)) return false;
 
     setTyping(false);
 
@@ -294,23 +293,38 @@ export default function Contact() {
       createBotMessage(text, type, meta),
     ]);
 
-    await wait(170);
+    return await wait(170);
   };
 
   const botSequence = async (items) => {
     for (const item of items) {
       if (typeof item === "string") {
-        await botReply(item);
+        if (!await botReply(item)) return;
       } else {
-        await botReply(
+        if (!await botReply(
           item.text,
           item.type || "normal",
           item.delay || 650,
           item.meta || {}
-        );
+        )) return;
       }
     }
   };
+
+  useEffect(() => {
+    if (introRan.current) return;
+    introRan.current = true;
+    runIntro();
+    const timers = pendingWaits.current;
+    return () => {
+      introRan.current = false;
+      timers.forEach((resolve, timer) => {
+        clearTimeout(timer);
+        resolve(false);
+      });
+      timers.clear();
+    };
+  }, []);
 
   /* =========================================================
      VALIDATION
@@ -760,7 +774,7 @@ export default function Contact() {
     // Replay the same clean entrance instead of leaving pieces of the
     // previous request visible.
     setStarted(false);
-    await wait(180);
+    if (!await wait(180)) return;
     setStarted(true);
 
     await botSequence([

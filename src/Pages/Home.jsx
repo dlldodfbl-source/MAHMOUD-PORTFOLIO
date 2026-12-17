@@ -6,6 +6,7 @@ import ProjectsShowcase from "../components/ProjectsShowcase";
 import WorkJourney from "../components/WorkJourney";
 import AboutMe from "../components/AboutMe";
 import Footer from "../components/Footer";
+import ViewportActivity from "../components/ViewportActivity";
 
 function Home() {
   const [showSplash, setShowSplash] = useState(true);
@@ -31,13 +32,13 @@ function Home() {
       {showSplash ? (
         <Splash />
       ) : (
-        <main className="site">
+        <ViewportActivity><main className="site">
           <Hero />
 <ProjectsShowcase/>
         <WorkJourney/>
         <AboutMe/>
         <Footer/>
-        </main>
+        </main></ViewportActivity>
       )}
     </>
   );

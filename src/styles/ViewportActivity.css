@@ -1,0 +1,8 @@
+.motion-suspended,
+.motion-suspended::before,
+.motion-suspended::after,
+.motion-suspended *,
+.motion-suspended *::before,
+.motion-suspended *::after {
+  animation-play-state: paused !important;
+}

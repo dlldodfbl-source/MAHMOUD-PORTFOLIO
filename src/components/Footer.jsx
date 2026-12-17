@@ -82,6 +82,10 @@ function Footer() {
 
   useEffect(() => {
     let frame = null;
+    let previous = -1;
+    let nearby = true;
+    const ghost = footerRef.current.querySelector('.footer-ghost');
+    const progressBar = footerRef.current.querySelector('.footer-progress span');
 
     const update = () => {
       const footer = footerRef.current;
@@ -106,22 +110,29 @@ function Footer() {
         Math.min(1, raw)
       );
 
-      footer.style.setProperty(
-        "--footer-progress",
-        progress
-      );
+      if (progress !== previous) {
+        ghost.style.transform = `translate3d(${(progress - .5) * -75}px,0,0)`;
+        progressBar.style.transform = `scaleY(${progress})`;
+      }
+      previous = progress;
 
       frame = null;
     };
 
     const onScroll = () => {
-      if (frame !== null) return;
+      if (!nearby || document.hidden || frame !== null) return;
 
       frame =
         requestAnimationFrame(update);
     };
 
     update();
+    const visibility = new IntersectionObserver(([entry]) => {
+      nearby = true;
+      onScroll();
+      nearby = entry.isIntersecting;
+    }, { rootMargin: '150px 0px' });
+    visibility.observe(footerRef.current);
 
     window.addEventListener(
       "scroll",
@@ -137,6 +148,7 @@ function Footer() {
     );
 
     return () => {
+      visibility.disconnect();
       window.removeEventListener(
         "scroll",
         onScroll
