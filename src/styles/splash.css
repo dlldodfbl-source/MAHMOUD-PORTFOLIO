@@ -186,9 +186,13 @@ body {
 }
 
 .drop-icon {
+  --icon-top: 15vh;
+  --icon-bounce-top: 18vh;
+
   position: absolute;
 
-  top: -120px;
+  /* Keep the layout box stationary; animate only its visual position. */
+  top: var(--icon-top);
 
   width: 62px;
   height: 62px;
@@ -289,6 +293,8 @@ body {
 
 
 .icon7 {
+  --icon-top: 67vh;
+  --icon-bounce-top: 70vh;
   left: 14%;
 
   animation:
@@ -300,6 +306,8 @@ body {
 
 
 .icon8 {
+  --icon-top: 67vh;
+  --icon-bounce-top: 70vh;
   right: 14%;
 
   animation:
@@ -651,7 +659,7 @@ body {
 @keyframes iconDrop {
 
   0% {
-    top: -120px;
+    translate: 0 calc(-120px - var(--icon-top));
 
     opacity: 0;
 
@@ -661,7 +669,7 @@ body {
   }
 
   70% {
-    top: var(--icon-bounce-top, 18%);
+    translate: 0 calc(var(--icon-bounce-top) - var(--icon-top));
 
     opacity: 1;
 
@@ -671,7 +679,7 @@ body {
   }
 
   100% {
-    top: var(--icon-top, 15%);
+    translate: 0 0;
 
     opacity: 1;
 
@@ -687,7 +695,7 @@ body {
 @keyframes iconDropLow {
 
   0% {
-    top: -120px;
+    translate: 0 calc(-120px - var(--icon-top));
 
     opacity: 0;
 
@@ -697,7 +705,7 @@ body {
   }
 
   70% {
-    top: var(--icon-bounce-top, 70%);
+    translate: 0 calc(var(--icon-bounce-top) - var(--icon-top));
 
     opacity: 1;
 
@@ -707,7 +715,7 @@ body {
   }
 
   100% {
-    top: var(--icon-top, 67%);
+    translate: 0 0;
 
     opacity: 1;
 
@@ -949,8 +957,8 @@ body {
   }
 
   .drop-icon {
-    --icon-top: 12%;
-    --icon-bounce-top: 15%;
+    --icon-top: 12vh;
+    --icon-bounce-top: 15vh;
 
     width: var(--icon-size);
     height: var(--icon-size);
@@ -985,8 +993,8 @@ body {
   .icon6,
   .icon7,
   .icon8 {
-    --icon-top: 75%;
-    --icon-bounce-top: 78%;
+    --icon-top: 75vh;
+    --icon-bounce-top: 78vh;
   }
 
   .portfolio-text {

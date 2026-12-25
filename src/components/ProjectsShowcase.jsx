@@ -12,7 +12,7 @@ function Scene({name, children}) {
       <linearGradient id={`${id}-accent`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="var(--art-bright)"/><stop offset="1" stopColor="var(--card-accent)"/></linearGradient>
       <radialGradient id={`${id}-halo`}><stop stopColor="var(--card-accent)" stopOpacity=".22"/><stop offset="1" stopColor="var(--card-accent)" stopOpacity="0"/></radialGradient>
       <linearGradient id={`${id}-glass`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="white" stopOpacity=".5"/><stop offset="1" stopColor="var(--card-accent)" stopOpacity=".08"/></linearGradient>
-      <filter id={`${id}-shadow`} x="-35%" y="-35%" width="180%" height="190%"><feDropShadow dx="0" dy="9" stdDeviation="8" floodColor="#070a0c" floodOpacity=".22"/></filter>
+      <filter id={`${id}-shadow`} x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="9" stdDeviation="5" floodColor="#070a0c" floodOpacity=".22"/></filter>
     </defs>
     <ellipse cx="240" cy="215" rx="215" ry="172" fill={paint('halo')}/>
     <g className="art-orbits"><circle cx="240" cy="190" r="170"/><circle cx="240" cy="190" r="139" strokeDasharray="3 7"/><path d="M45 190H435M240 14V365" strokeDasharray="2 9" opacity=".4"/></g>
@@ -221,6 +221,62 @@ function ProjectsShowcase() {
     }, {threshold:0.001, rootMargin:'0px'});
     cards.forEach(card=>observer.observe(card));
     return ()=>observer.disconnect();
+  }, []);
+
+  // Artwork starts only when its own illustration is actually visible.
+  // Sticky cards can intersect the viewport while covered by a later card.
+  useEffect(() => {
+    const visuals = cardRefs.current.filter(Boolean).map(card => card.querySelector('.service-visual')).filter(Boolean);
+    if (!('IntersectionObserver' in window)) {
+      visuals.forEach(node => node.classList.add('art-revealed'));
+      return;
+    }
+    const nearby = new Set();
+    let frame = 0;
+    const sync = () => {
+      frame = 0;
+      const width = document.documentElement.clientWidth;
+      const height = document.documentElement.clientHeight;
+      // Read geometry and hit tests before writing classes.
+      const states = visuals.map(node => {
+        if (document.hidden || !nearby.has(node)) return [node, false];
+        const rect = node.getBoundingClientRect();
+        const left = Math.max(0, rect.left), right = Math.min(width, rect.right);
+        const top = Math.max(0, rect.top), bottom = Math.min(height, rect.bottom);
+        if (right <= left || bottom - top < Math.min(32, rect.height * .15)) return [node, false];
+        const card = node.closest('.service-card');
+        const visible = [.2, .5, .8].some(y => [.25, .75].some(x => {
+          const hit = document.elementFromPoint(left + (right-left)*x, top + (bottom-top)*y);
+          return hit?.closest('.service-card') === card && !hit.closest('.service-inspect');
+        }));
+        return [node, visible];
+      });
+      states.forEach(([node, visible]) => {
+        node.classList.toggle('art-offscreen', !visible);
+        if (visible) node.classList.add('art-revealed');
+      });
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(sync); };
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) nearby.add(entry.target);
+        else nearby.delete(entry.target);
+      });
+      schedule();
+    }, { threshold: [0, .15, .5] });
+    visuals.forEach(node => observer.observe(node));
+    const onScroll = () => { if (nearby.size) schedule(); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', schedule);
+    document.addEventListener('visibilitychange', schedule);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', schedule);
+      document.removeEventListener('visibilitychange', schedule);
+      visuals.forEach(node => node.classList.remove('art-offscreen', 'art-revealed'));
+    };
   }, []);
 
   const closeInspect = (restore=false) => {

@@ -1,28 +1,76 @@
-import { useEffect } from 'react';
-import '../styles/ViewportActivity.css';
 
-// Pause the existing CSS timelines outside the viewport; resume at the same
-// point on re-entry. No hidden content, replacement effects, or per-frame work.
+import { useEffect } from "react";
+import "../styles/ViewportActivity.css";
+
+const SELECTOR = [
+  ".hero",
+  ".service-card",
+  ".journey-opening",
+  ".journey-year",
+  ".journey-progress",
+  ".site-footer",
+  ".contact-page",
+  ".chat-profile",
+].join(", ");
+
 export default function ViewportActivity({ children }) {
   useEffect(() => {
-    const targets = [...document.querySelectorAll('.hero, .service-card, .service-visual, .journey-opening, .journey-year, .journey-progress, .journey-progress-node, .journey-progress-runner, .site-footer, .contact-page, .chat-profile')];
+    if (!("IntersectionObserver" in window)) return;
+
+    const targets = [...document.querySelectorAll(SELECTOR)]
+      .filter(node => !node.parentElement?.closest(SELECTOR));
+
     const visible = new Set();
-    const sync = node => node.classList.toggle('motion-suspended', document.hidden || !visible.has(node));
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-        sync(entry.target);
-      });
-    }, { rootMargin: '150px 0px' });
-    targets.forEach(node => observer.observe(node));
+
+    const sync = node => {
+      const suspended = document.hidden || !visible.has(node);
+
+      node.classList.toggle("motion-suspended", suspended);
+    };
+
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            visible.add(entry.target);
+          } else {
+            visible.delete(entry.target);
+          }
+
+          sync(entry.target);
+        });
+      },
+      {
+        rootMargin: "0px",
+        threshold: 0,
+      }
+    );
+
+    targets.forEach(node => {
+      node.classList.add("motion-suspended");
+      observer.observe(node);
+    });
+
     const onVisibility = () => targets.forEach(sync);
-    document.addEventListener('visibilitychange', onVisibility);
+
+    document.addEventListener(
+      "visibilitychange",
+      onVisibility
+    );
+
     return () => {
       observer.disconnect();
-      document.removeEventListener('visibilitychange', onVisibility);
-      targets.forEach(node => node.classList.remove('motion-suspended'));
+
+      document.removeEventListener(
+        "visibilitychange",
+        onVisibility
+      );
+
+      targets.forEach(node =>
+        node.classList.remove("motion-suspended")
+      );
     };
   }, []);
+
   return children;
 }
