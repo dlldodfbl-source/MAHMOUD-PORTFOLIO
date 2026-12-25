@@ -186,8 +186,8 @@
 @media (max-width: 900px), (pointer: coarse) {
   .projects-showcase .service-scene g[filter] { filter: none; }
   .projects-showcase .service-visual.art-revealed .art-type {
-    animation-name: serviceCodeTypeLight;
-    animation-timing-function: steps(5,end);
+    animation-name: serviceCodeType;
+    animation-timing-function: steps(12, end);
   }
   .projects-showcase .service-visual.art-revealed .art-enter {
     animation-name: serviceArtEnterLight;
