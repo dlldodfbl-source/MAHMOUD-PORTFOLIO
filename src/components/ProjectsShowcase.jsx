@@ -129,22 +129,60 @@ function ServicesHeading() {
 
   useEffect(() => {
     const intro = introRef.current;
-    if (!intro || !("IntersectionObserver" in window)) return;
+    const letters = intro.querySelectorAll(".services-heading-letter");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let nearby = true;
+    let previousProgress = -1;
+    const previousLocal = new Array(letters.length).fill(-1);
+
+    const update = () => {
+      frame = 0;
+      const viewport = document.documentElement.clientHeight;
+      const rect = intro.getBoundingClientRect();
+      // Assemble between the lower viewport and its center on every screen size.
+      const center = rect.top + rect.height / 2;
+      const progress = motion.matches ? 1 : Math.max(0, Math.min(1, (viewport * .9 - center) / (viewport * .46)));
+      if (progress === previousProgress) return;
+      previousProgress = progress;
+      letters.forEach((letter, index) => {
+        const local = Math.max(0, Math.min(1, progress * 1.45 - index * .064));
+        if (local === previousLocal[index]) return;
+        previousLocal[index] = local;
+        const remaining = 1 - local * local * (3 - 2 * local);
+        const offset = (3.5 - index) * .34 * remaining;
+        const scatter = [.14, -.1, .06, -.14, .11, -.06, .13, -.09][index] * remaining;
+        letter.style.transform = "translate3d(" + offset + "em," + scatter + "em," + (-65 * remaining) + "px) rotate(" + ((index % 2 ? -6 : 7) * remaining) + "deg) scaleX(" + (1 - remaining * .48) + ")";
+        letter.style.opacity = String(1 - remaining * .28);
+      });
+    };
+    const schedule = () => {
+      if (nearby && !frame) frame = requestAnimationFrame(update);
+    };
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      intro.classList.add("heading-assembled");
-      observer.disconnect();
-    }, { threshold: .15 });
-    intro.classList.add("heading-ready");
+      nearby = entry.isIntersecting;
+      if (nearby) schedule();
+    }, { rootMargin: "20% 0px" });
+
+    update();
     observer.observe(intro);
-    return () => observer.disconnect();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    motion.addEventListener("change", update);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      motion.removeEventListener("change", update);
+    };
   }, []);
 
   return (
     <div id="work" className="services-intro" ref={introRef}>
       <h2 className="services-heading" aria-label="SERVICES">
         {Array.from("SERVICES").map((letter, index) => (
-          <span key={index} className="services-heading-letter" style={{ "--letter": index }} aria-hidden="true">{letter}</span>
+          <span key={index} className="services-heading-letter" aria-hidden="true">{letter}</span>
         ))}
       </h2>
     </div>
@@ -197,22 +235,22 @@ function ProjectsShowcase() {
       return;
     }
     const nearby = new Set();
-    const naturalFlow = window.matchMedia('(max-width: 680px), (max-height: 570px)');
+    const lastVisibility = new WeakMap();
+    const naturalLayout = window.matchMedia('(max-width: 680px), (max-height: 570px)');
     let frame = 0;
-    let lastCheck = -Infinity;
     const sync = () => {
       frame = 0;
-      lastCheck = performance.now();
       const width = document.documentElement.clientWidth;
       const height = document.documentElement.clientHeight;
       // Read geometry and hit tests before writing classes.
       const states = visuals.map(node => {
         if (document.hidden || !nearby.has(node)) return [node, false];
-        if (naturalFlow.matches) return [node, true];
         const rect = node.getBoundingClientRect();
         const left = Math.max(0, rect.left), right = Math.min(width, rect.right);
         const top = Math.max(0, rect.top), bottom = Math.min(height, rect.bottom);
         if (right <= left || bottom - top < Math.min(32, rect.height * .15)) return [node, false];
+        // Non-sticky cards cannot cover each other in the natural mobile layout.
+        if (naturalLayout.matches) return [node, true];
         const card = node.closest('.service-card');
         const visible = [.2, .5, .8].some(y => [.25, .75].some(x => {
           const hit = document.elementFromPoint(left + (right-left)*x, top + (bottom-top)*y);
@@ -221,6 +259,8 @@ function ProjectsShowcase() {
         return [node, visible];
       });
       states.forEach(([node, visible]) => {
+        if (lastVisibility.get(node) === visible) return;
+        lastVisibility.set(node, visible);
         node.classList.toggle('art-offscreen', !visible);
         if (visible) node.classList.add('art-revealed');
       });
@@ -234,17 +274,15 @@ function ProjectsShowcase() {
       schedule();
     }, { threshold: [0, .15, .5] });
     visuals.forEach(node => observer.observe(node));
-    const onScroll = () => { if (!naturalFlow.matches && nearby.size && performance.now() - lastCheck >= 80) schedule(); };
+    const onScroll = () => { if (nearby.size) schedule(); };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', schedule);
-    window.addEventListener('scrollend', schedule);
     document.addEventListener('visibilitychange', schedule);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', schedule);
-      window.removeEventListener('scrollend', schedule);
       document.removeEventListener('visibilitychange', schedule);
       visuals.forEach(node => node.classList.remove('art-offscreen', 'art-revealed'));
     };

@@ -198,37 +198,3 @@
 }
 @keyframes serviceCodeTypeLight { from { opacity: 0; transform: scaleX(.05); } to { opacity: 1; transform: scaleX(1); } }
 @keyframes serviceArtEnterLight { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-
-/* Finite, low-cost entrances. No per-frame heading JS or animated text clipping. */
-.projects-showcase .heading-ready:not(.heading-assembled) .services-heading-letter {
-  opacity: .35; transform: translateY(.16em) scaleX(.8);
-}
-.projects-showcase .heading-assembled .services-heading-letter {
-  animation: servicesAssembleFast .55s var(--service-ease) calc(var(--letter)*35ms) both;
-}
-@keyframes servicesAssembleFast {
-  from { opacity: .35; transform: translateY(.16em) scaleX(.8); }
-  to { opacity: 1; transform: none; }
-}
-.projects-showcase .service-scene g[filter] { filter: none; }
-.projects-showcase .service-visual.art-revealed .art-type {
-  animation: serviceLineAppear .16s ease-out calc(.55s + var(--step,0)*.13s) both;
-}
-@keyframes serviceLineAppear { from { opacity: 0; } to { opacity: 1; } }
-.projects-showcase .service-visual.art-revealed .art-enter {
-  animation-name: serviceArtEnterLight;
-  animation-duration: .45s;
-}
-.projects-showcase .service-shell.is-revealed .service-copy h3 { animation-name: serviceCopyIn; }
-.projects-showcase .service-visual.art-revealed .art-upgrade-arrow { animation-name: serviceArtEnterLight; }
-.projects-showcase .service-visual.art-revealed .art-draw { animation-name: serviceLineAppear; stroke-dasharray: none; }
-.projects-showcase .service-visual.art-revealed .art-ring { animation-name: serviceLineAppear; stroke-dasharray: .76 .24; }
-.projects-showcase .service-visual.art-revealed .art-teach-arm,
-.projects-showcase .service-visual.art-revealed .art-mentor-head { animation-iteration-count: 1; }
-.projects-showcase .service-visual.art-revealed .art-mouth { animation-iteration-count: 2; }
-.projects-showcase .service-visual.art-revealed .art-code-caret { animation-iteration-count: 2; }
-@media (max-width: 900px), (pointer: coarse) {
-  .projects-showcase .service-visual { contain: layout paint; }
-  .projects-showcase .service-shell.is-revealed .service-reveal-curtain span { animation-duration: .38s; }
-  .projects-showcase .service-shell.is-revealed .service-reveal-curtain { animation-duration: .58s; }
-}
