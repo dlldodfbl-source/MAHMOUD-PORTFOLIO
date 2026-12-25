@@ -405,7 +405,7 @@ function Hero() {
 
                     <p className="hero-reveal-description">{service.description}</p>
 
-                    <a href="#work" className="hero-reveal-cta" tabIndex={shown ? 0 : -1} onClick={close}>
+                    <a href="#projects" className="hero-reveal-cta" tabIndex={shown ? 0 : -1} onClick={close}>
                       <span>View Projects</span>
                       <span className="hero-reveal-cta-end"><Icon name="projects" /></span>
                     </a>

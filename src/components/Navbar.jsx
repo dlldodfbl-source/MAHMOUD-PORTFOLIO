@@ -8,6 +8,7 @@ const navItems = [
   { id: "about", label: "About", targets: ["about"] },
   { id: "projects", label: "Projects", targets: ["projects"] },
   { id: "contact", label: "Contact", targets: ["contact"], route: "/contact" },
+  { id: "ai", label: "AI Assistant", targets: ["ai"], route: "/ai-assistant" },
 ];
 
 // Module lifetime = one page load. Route remounts must not reset navigation.
@@ -19,6 +20,7 @@ function NavIcon({ name }) {
     services: <><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></>,
     about: <><circle cx="12" cy="8" r="4"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></>,
     projects: <><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13l-2 2 2 2m8-4 2 2-2 2m-3-5-2 6"/></>,
+    ai: <><rect x="4.5" y="7" width="15" height="12" rx="4"/><path d="M12 7V3m-2 0h4M4.5 12H2m17.5 0H22M9 15.5h6"/><circle cx="9" cy="11.5" r=".9"/><circle cx="15" cy="11.5" r=".9"/></>,
     contact: <><path d="M20 14a3 3 0 0 1-3 3H9l-5 4v-5a3 3 0 0 1-1-2V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3Z"/><path d="M7 8h9M7 12h6"/></>,
   };
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
@@ -33,7 +35,9 @@ function findTarget(item) {
 }
 
 function getActiveSection(pathname, bar) {
+  if (/^\/projects\/?$/.test(pathname)) return "projects";
   if (/^\/contact\/?$/.test(pathname)) return "contact";
+  if (/^\/ai-assistant\/?$/.test(pathname)) return "ai";
   if (pathname !== "/") return null;
   if (window.scrollY < 20 && document.getElementById("home")) return "home";
   const readingLine = Math.max((bar?.getBoundingClientRect().bottom || 72) + 16, window.innerHeight * .32);
@@ -61,7 +65,6 @@ function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState("home");
-  const [projectsAvailable, setProjectsAvailable] = useState(false);
   const [splashVisible, setSplashVisible] = useState(location.pathname === "/");
   const [showLabels, setShowLabels] = useState(false);
   const barRef = useRef(null);
@@ -105,7 +108,6 @@ function Navbar() {
       frame = null;
       const splash = location.pathname === "/" && Boolean(document.querySelector(".splash"));
       setSplashVisible(splash);
-      setProjectsAvailable(Boolean(document.getElementById("projects")));
       setActiveSection(splash ? null : getActiveSection(location.pathname, barRef.current));
       if (offsetDirty) {
         const offset = splash ? 0 : Math.ceil((barRef.current?.offsetTop || 0) + (barRef.current?.offsetHeight || 72) + 16);
@@ -194,7 +196,6 @@ function Navbar() {
   const navigateTo = (event, item) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (item.id === "projects" && !projectsAvailable) return;
     if (item.route) {
       if (location.pathname !== item.route) {
         navigate(item.route);
@@ -213,22 +214,22 @@ function Navbar() {
   return (
     <header className={`new-navbar floating-nav${splashVisible ? " nav-during-splash" : ""}`} ref={barRef} inert={splashVisible}>
       <nav className={`floating-nav-bar${showLabels ? " show-labels" : ""}`} aria-label="Main navigation"
-        style={{ "--active-shift": `${Math.max(0, activeIndex) * 100}%` }}>
+        style={{
+          "--active-shift": `${Math.max(0, activeIndex) * 100}%`,
+          gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))`,
+        }}>
         <div className={`floating-nav-track${activeIndex < 0 ? " track-hidden" : ""}`} aria-hidden="true">
-          <span className="floating-nav-highlight" />
+          <span className="floating-nav-highlight" style={{ width: `${100 / navItems.length}%` }} />
         </div>
         {navItems.map((item, index) => {
-          const disabled = item.id === "projects" && !projectsAvailable;
           return (
-            <a key={item.id} href={disabled ? undefined : item.route || `/#${item.targets[0]}`}
-              role={disabled ? "link" : undefined} aria-disabled={disabled || undefined}
-              tabIndex={disabled ? -1 : undefined}
+            <a key={item.id} href={item.route || `/#${item.targets[0]}`}
               className={`floating-nav-item${activeSection === item.id ? " is-current" : ""}`}
-              aria-label={item.label} aria-current={activeSection === item.id ? (item.id === "contact" ? "page" : "location") : undefined}
+              aria-label={item.label} aria-current={activeSection === item.id ? (item.route ? "page" : "location") : undefined}
               style={{ "--nav-index": index }} onClick={event => navigateTo(event, item)}>
               <span className="floating-nav-slot" aria-hidden="true">
                 <span className="floating-nav-icon"><NavIcon name={item.id} /></span>
-                <span className="floating-nav-label">{item.label}</span>
+                <span className="floating-nav-label" style={item.id === "ai" ? { whiteSpace: "normal", textAlign: "center", lineHeight: 1.05 } : undefined}>{item.label}</span>
               </span>
             </a>
           );

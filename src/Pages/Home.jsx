@@ -7,6 +7,7 @@ import WorkJourney from "../components/WorkJourney";
 import AboutMe from "../components/AboutMe";
 import Footer from "../components/Footer";
 import ViewportActivity from "../components/ViewportActivity";
+import ProjectGallery from "../components/ProjectGallery";
 
 function Home() {
   const [showSplash, setShowSplash] = useState(true);
@@ -36,6 +37,7 @@ function Home() {
           <Hero />
 <ProjectsShowcase/>
         <WorkJourney/>
+        <ProjectGallery/>
         <AboutMe/>
         <Footer/>
         </main></ViewportActivity>

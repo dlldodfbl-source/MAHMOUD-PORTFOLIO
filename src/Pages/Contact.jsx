@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { getCountries, getCountryCallingCode, parsePhoneNumberFromString, validatePhoneNumberLength } from "libphonenumber-js/max";
+import phoneExamples from "libphonenumber-js/examples.mobile.json";
+import "flag-icons/css/flag-icons.min.css";
 import {
   AlertCircle,
   ArrowRight,
@@ -8,10 +12,14 @@ import {
   ChevronDown,
   CircleDollarSign,
   Code2,
+  Wrench,
+  AppWindow,
   Gauge,
   Globe2,
   Layers3,
   Mail,
+  Maximize2,
+  Minimize2,
   MessageCircle,
   Monitor,
   Pencil,
@@ -27,7 +35,7 @@ import {
   X,
 } from "lucide-react";
 
-import mahmoudAi from "../assets/mahmoudAi.png";
+import mahmoudPortrait from "../assets/mahmoud-contact.webp";
 import "../styles/Contact.css";
 
 /* =========================================================
@@ -58,13 +66,14 @@ const STEP_ORDER = [
 ];
 
 const PROJECTS = [
-  { id: "01", label: "Frontend", icon: Code2 },
-  { id: "02", label: "Full Stack", icon: Layers3 },
-  { id: "03", label: "Dashboard", icon: Gauge },
-  { id: "04", label: "Desktop App", icon: Monitor },
-  { id: "05", label: "System", icon: BriefcaseBusiness },
-  { id: "06", label: "Landing Page", icon: Monitor },
-  { id: "07", label: "Portfolio", icon: UserRound },
+  { id: "websites", label: "Websites", icon: Globe2 },
+  { id: "dashboard", label: "Dashboard", icon: Gauge },
+  { id: "system", label: "System", icon: Layers3 },
+  { id: "application", label: "Application", icon: AppWindow },
+  { id: "landing", label: "Landing Page", icon: Monitor },
+  { id: "desktop", label: "Desktop Application", icon: Monitor },
+  { id: "update", label: "Website Update / Redesign", icon: Wrench },
+  { id: "portfolio", label: "Portfolio", icon: UserRound },
 ];
 
 const BUDGETS = [
@@ -74,80 +83,61 @@ const BUDGETS = [
   "$2,500+",
 ];
 
-const COUNTRIES = [
-  {
-    code: "QA",
-    name: "Qatar",
-    flag: "🇶🇦",
-    dial: "+974",
-    placeholder: "3312 3456",
-    digits: [8],
-  },
-  {
-    code: "SA",
-    name: "Saudi Arabia",
-    flag: "🇸🇦",
-    dial: "+966",
-    placeholder: "50 123 4567",
-    digits: [9],
-  },
-  {
-    code: "AE",
-    name: "UAE",
-    flag: "🇦🇪",
-    dial: "+971",
-    placeholder: "50 123 4567",
-    digits: [9],
-  },
-  {
-    code: "KW",
-    name: "Kuwait",
-    flag: "🇰🇼",
-    dial: "+965",
-    placeholder: "500 12345",
-    digits: [8],
-  },
-  {
-    code: "BH",
-    name: "Bahrain",
-    flag: "🇧🇭",
-    dial: "+973",
-    placeholder: "3600 1234",
-    digits: [8],
-  },
-  {
-    code: "OM",
-    name: "Oman",
-    flag: "🇴🇲",
-    dial: "+968",
-    placeholder: "9212 3456",
-    digits: [8],
-  },
-  {
-    code: "JO",
-    name: "Jordan",
-    flag: "🇯🇴",
-    dial: "+962",
-    placeholder: "79 123 4567",
-    digits: [9],
-  },
-  {
-    code: "US",
-    name: "United States",
-    flag: "🇺🇸",
-    dial: "+1",
-    placeholder: "202 555 0123",
-    digits: [10],
-  },
-  {
-    code: "GB",
-    name: "United Kingdom",
-    flag: "🇬🇧",
-    dial: "+44",
-    placeholder: "7700 900123",
-    digits: [10],
-  },
-];
+const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+const COUNTRIES = getCountries().map(code => ({
+  code,
+  name: regionNames.of(code) || code,
+  dial: "+" + getCountryCallingCode(code),
+  flag: Array.from(code, char => String.fromCodePoint(127397 + char.charCodeAt(0))).join(""),
+  placeholder: phoneExamples[code] || "Enter your national number",
+})).sort((a, b) => a.name.localeCompare(b.name, "en"));
+
+function CountryFlag({ country }) {
+  return <span className={"contact-country-flag fi fi-" + country.code.toLowerCase()} aria-hidden="true"/>;
+}
+
+function normalizePhoneText(value) {
+  return String(value ?? "").trim()
+    .replace(/[٠-٩]/g, ch => String(ch.charCodeAt(0) - 0x660))
+    .replace(/[۰-۹]/g, ch => String(ch.charCodeAt(0) - 0x6f0));
+}
+
+function getValidPhone(value, country) {
+  if (!country) return null;
+  const text = normalizePhoneText(value);
+  if (!/^\+?[0-9() .-]+$/.test(text)) return null;
+  try {
+    const number = parsePhoneNumberFromString(text, { defaultCountry: country.code, extract: false });
+    return number?.country === country.code && number.isValid() ? number : null;
+  } catch { return null; }
+}
+
+function phoneValidationError(value, country) {
+  if (!country) return "Choose your country before entering your number.";
+  if (getValidPhone(value, country)) return "";
+  const text = normalizePhoneText(value);
+  let reason;
+  try { reason = validatePhoneNumberLength(text, country.code); } catch { reason = "NOT_A_NUMBER"; }
+  const hint = phoneExamples[country.code] ? ` Example: ${country.dial} ${country.placeholder}.` : "";
+  if (["TOO_SHORT", "TOO_LONG", "INVALID_LENGTH"].includes(reason)) {
+    return `That number has an invalid length for ${country.name} (${country.dial}).${hint}`;
+  }
+  return `Enter a valid phone number for ${country.name} (${country.dial}).${hint}`;
+}
+
+function requestItems(data, messages = []) {
+  const answered = field => messages.some(message => message.from === "user" && message.field === field);
+  return [
+    { label: "Name", value: data.name, icon: UserRound },
+    { label: "Email", value: data.email, icon: Mail },
+    { label: "Project", value: data.project, icon: BriefcaseBusiness },
+    { label: "Country", value: data.country?.name, icon: Globe2 },
+    { label: "Phone", value: data.phone, icon: Phone },
+    { label: "Budget", value: data.budget || (answered(STEPS.BUDGET) ? "Not specified" : ""), icon: CircleDollarSign },
+    { label: "Project details", value: data.description || (answered(STEPS.DESCRIPTION) ? "Not provided" : ""), icon: Pencil },
+    { label: "Contact method", value: data.contactMethod === "whatsapp" ? "WhatsApp" : data.contactMethod === "email" ? "Email" : "", icon: MessageCircle },
+  ];
+}
 
 /* =========================================================
    HELPERS
@@ -169,7 +159,7 @@ const createUserMessage = (text, field) => ({
 });
 
 
-const onlyDigits = (value) => value.replace(/\D/g, "");
+
 
 /* =========================================================
    COMPONENT
@@ -210,7 +200,9 @@ export default function Contact() {
     contactMethod: "",
   });
 
-  const bottomRef = useRef(null);
+  const resumeAfterPhone = useRef(null);
+  const chatBodyRef = useRef(null);
+  const [expanded, setExpanded] = useState(false);
   const inputRef = useRef(null);
   const introRan = useRef(false);
   const pendingWaits = useRef(new Map());
@@ -245,10 +237,8 @@ export default function Contact() {
   ========================================================= */
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "end",
-    });
+    const body = chatBodyRef.current;
+    if (body) body.scrollTop = body.scrollHeight;
   }, [messages, typing, step, optionEdit]);
 
   /* =========================================================
@@ -263,9 +253,9 @@ export default function Contact() {
       STEPS.DESCRIPTION,
     ];
 
-    if (textSteps.includes(step) && !typing) {
+    if (step !== STEPS.NAME && textSteps.includes(step) && !typing) {
       const timeout = setTimeout(() => {
-        inputRef.current?.focus();
+        inputRef.current?.focus({ preventScroll: true });
       }, 250);
 
       return () => clearTimeout(timeout);
@@ -395,25 +385,7 @@ export default function Contact() {
     }
 
     if (field === STEPS.PHONE) {
-      const selectedCountry =
-        currentData.country;
-
-      if (!selectedCountry) {
-        return "Choose your country before entering your number.";
-      }
-
-      const digits = onlyDigits(clean);
-
-      if (
-        !selectedCountry.digits.includes(
-          digits.length
-        )
-      ) {
-        const required =
-          selectedCountry.digits.join(" or ");
-
-        return `${selectedCountry.name} numbers should contain ${required} digits after ${selectedCountry.dial}. Example: ${selectedCountry.placeholder}`;
-      }
+      return phoneValidationError(clean, currentData.country);
     }
 
     if (field === STEPS.DESCRIPTION) {
@@ -448,7 +420,7 @@ export default function Contact() {
   const handleSend = async () => {
     if (!input.trim() || typing) return;
 
-    const value =
+    let value =
       step === STEPS.NAME
         ? input.trim().replace(/\s+/g, " ")
         : input.trim();
@@ -460,6 +432,7 @@ export default function Contact() {
       return;
     }
 
+    if (step === STEPS.PHONE) value = getValidPhone(value, data.country).number;
     setInputError("");
 
     setMessages((prev) => [
@@ -507,6 +480,13 @@ export default function Contact() {
         phone: value,
       }));
 
+      if (resumeAfterPhone.current) {
+        const resume = resumeAfterPhone.current;
+        resumeAfterPhone.current = null;
+        setStep(resume === STEPS.DONE ? STEPS.CONTACT : resume);
+        await botReply("Your phone number has been updated. Please review your details before continuing.");
+        return;
+      }
       setStep(STEPS.BUDGET);
 
       await botReply(
@@ -524,8 +504,8 @@ export default function Contact() {
       setStep(STEPS.CONTACT);
 
       await botSequence([
-        "That's enough for me to understand the direction.",
-        "Where would you prefer to continue the conversation?",
+        "Please double-check your contact information so Mahmoud can reach you.",
+        "How would you prefer this request to be delivered to Mahmoud?",
       ]);
     }
   };
@@ -586,7 +566,7 @@ export default function Contact() {
     setStep(STEPS.PHONE);
 
     await botReply(
-      `Great. Enter your number after ${country.dial}.`
+      `Enter your phone number for ${country.name}. You can enter it with or without the ${country.dial} country code.`
     );
   };
 
@@ -662,9 +642,10 @@ export default function Contact() {
 
     setStep(STEPS.CONTACT);
 
-    await botReply(
-      "No problem. Where would you prefer to continue the conversation?"
-    );
+    await botSequence([
+      "Please double-check your contact information so Mahmoud can reach you.",
+      "How would you prefer this request to be delivered to Mahmoud?",
+    ]);
   };
 
   /* =========================================================
@@ -699,54 +680,28 @@ export default function Contact() {
     setStep(STEPS.DONE);
 
     await botSequence([
-      `Perfect. I'll reply through ${label}.`,
+      `Your preferred contact method is ${label}.`,
       {
-        text: "Your request is ready. I'll get back to you as soon as possible.",
+        text: "Your request is ready to review. Sending requests is not connected yet.",
         type: "success",
       },
     ]);
 
-    submitBooking(finalData);
+    // The request remains in the browser until a real submission endpoint is configured.
   };
 
   /* =========================================================
      API
   ========================================================= */
 
-  const submitBooking = async (bookingData) => {
-    console.log(
-      "CONTACT REQUEST:",
-      bookingData
-    );
-
-    /*
-    await fetch("https://your-api.com/api/contact", {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-      },
-
-      body: JSON.stringify({
-        name: bookingData.name,
-        email: bookingData.email,
-        project: bookingData.project,
-        country: bookingData.country?.name,
-        countryCode: bookingData.country?.dial,
-        phone: bookingData.phone,
-        budget: bookingData.budget,
-        description: bookingData.description,
-        contactMethod: bookingData.contactMethod,
-      }),
-    });
-    */
-  };
-
   /* =========================================================
      CLEAR
   ========================================================= */
 
   const clearConversation = async () => {
+    pendingWaits.current.forEach((resolve, timer) => { clearTimeout(timer); resolve(false); });
+    pendingWaits.current.clear();
+    resumeAfterPhone.current = null;
     setShowClearConfirm(false);
     setOptionEdit(null);
     setEditingMessageId(null);
@@ -789,6 +744,7 @@ export default function Contact() {
   ========================================================= */
 
   const startEditing = (message) => {
+    if (typing) return;
     if (
       [
         STEPS.PROJECT,
@@ -827,7 +783,7 @@ export default function Contact() {
   };
 
   const saveEdit = (message) => {
-    const value =
+    let value =
       message.field === STEPS.NAME
         ? editValue.trim().replace(/\s+/g, " ")
         : editValue.trim();
@@ -852,6 +808,8 @@ export default function Contact() {
       setEditError(error);
       return;
     }
+
+    if (message.field === STEPS.PHONE) value = getValidPhone(value, data.country).number;
 
     setMessages((prev) =>
       prev.map((item) => {
@@ -935,19 +893,22 @@ export default function Contact() {
   };
 
   const updateCountryEdit = (country) => {
-    if (!optionEdit) return;
-
-    replaceOptionMessage(
-      optionEdit.messageId,
-      `${country.flag} ${country.name} · ${country.dial}`
-    );
-
-    setData((prev) => ({
-      ...prev,
-      country,
-    }));
-
+    if (!optionEdit || typing) return;
+    const changed = data.country?.code !== country.code;
+    const mustReenter = changed && Boolean(data.phone);
+    replaceOptionMessage(optionEdit.messageId, `${country.flag} ${country.name} · ${country.dial}`);
+    setData(prev => ({ ...prev, country, phone: changed ? "" : prev.phone }));
     cancelOptionEdit();
+    if (changed) {
+      setInput("");
+      setInputError("");
+    }
+    if (mustReenter) {
+      resumeAfterPhone.current = step === STEPS.PHONE ? null : step;
+      setMessages(prev => prev.filter(message => !(message.from === "user" && message.field === STEPS.PHONE)));
+      setStep(STEPS.PHONE);
+      botReply(`Country changed to ${country.name}. Please enter a new valid phone number for ${country.dial}.`);
+    }
   };
 
   const updateBudgetEdit = (budget) => {
@@ -1005,7 +966,7 @@ export default function Contact() {
           country.name
             .toLowerCase()
             .includes(query) ||
-          country.dial.includes(query)
+          country.dial.includes(query) || country.code.toLowerCase().includes(query)
       );
     }, [countrySearch]);
 
@@ -1023,7 +984,7 @@ export default function Contact() {
           country.name
             .toLowerCase()
             .includes(query) ||
-          country.dial.includes(query)
+          country.dial.includes(query) || country.code.toLowerCase().includes(query)
       );
     }, [optionCountrySearch]);
 
@@ -1042,7 +1003,7 @@ export default function Contact() {
     [STEPS.NAME]: "Your name...",
     [STEPS.EMAIL]: "name@example.com",
     [STEPS.PHONE]: data.country
-      ? data.country.placeholder
+      ? (phoneExamples[data.country.code] ? `e.g. ${data.country.placeholder}` : data.country.placeholder)
       : "Phone number",
     [STEPS.DESCRIPTION]:
       "Tell me what you need... (optional)",
@@ -1065,7 +1026,7 @@ export default function Contact() {
   ========================================================= */
 
   return (
-    <main className="contact-page">
+    <main className={"contact-page contact-redesign" + (expanded ? " contact-chat-expanded" : "")}>
       <div
         className="contact-decoration"
         aria-hidden="true"
@@ -1078,83 +1039,22 @@ export default function Contact() {
       <section className="contact-layout">
         {/* LEFT */}
 
-        <aside
-          className={`contact-side ${
-            started
-              ? "contact-side--visible"
-              : ""
-          }`}
-        >
-          <div className="contact-eyebrow contact-reveal reveal-1">
-            <span />
-            LET&apos;S WORK TOGETHER
+        <aside className="contact-side contact-side--visible">
+          <div className="contact-story">
+            <div className="contact-eyebrow contact-reveal reveal-1"><span/> LET&apos;S WORK TOGETHER</div>
+            <h1 className="contact-reveal reveal-2">Talk to<br/><span>Mahmoud</span></h1>
+            <p className="contact-description contact-reveal reveal-3">Please complete the form with your contact details and project information so we can start working together.</p>
           </div>
-
-          <h1 className="contact-reveal reveal-2">
-            Start with
-            <br />
-            <span>a conversation.</span>
-          </h1>
-
-          <p className="contact-description contact-reveal reveal-3">
-            Tell me what you&apos;re building.
-            <br />
-            I&apos;ll handle the technical part.
-          </p>
-
-          <div className="request-summary contact-reveal reveal-4">
-            <div className="summary-header">
-              <div>
-                <span className="summary-pulse" />
-                LIVE REQUEST
-              </div>
-
-              <Sparkles size={15} />
+          <figure className="contact-portrait contact-reveal">
+            <div className="contact-portrait-shape" aria-hidden="true"/>
+            <div className="contact-portrait-frame">
+              <img src={mahmoudPortrait} alt="Mahmoud working on his laptop" width="720" height="1280" fetchPriority="high" decoding="async"/>
+              <span className="contact-portrait-orbit" aria-hidden="true"/>
             </div>
-
-            <SummaryItem
-              label="Project"
-              value={data.project}
-              icon={BriefcaseBusiness}
-            />
-
-            <SummaryItem
-              label="Location"
-              value={
-                data.country
-                  ? `${data.country.flag} ${data.country.name}`
-                  : ""
-              }
-              icon={Globe2}
-            />
-
-            <SummaryItem
-              label="Budget"
-              value={data.budget}
-              icon={CircleDollarSign}
-            />
-
-            <SummaryItem
-              label="Reply via"
-              value={
-                data.contactMethod
-                  ? data.contactMethod === "whatsapp"
-                    ? "WhatsApp"
-                    : "Email"
-                  : ""
-              }
-              icon={MessageCircle}
-            />
-          </div>
-
-          <div className="side-security contact-reveal reveal-5">
-            <ShieldCheck size={16} />
-
-            <span>
-              Private by default.
-              <br />
-              No spam. No unnecessary emails.
-            </span>
+            <figcaption className="contact-portrait-role"><Code2 size={23}/><span>Software<br/><strong>Engineer</strong></span></figcaption>
+          </figure>
+          <div className="contact-request-fields contact-reveal reveal-4" aria-label="Your request details">
+            {requestItems(data, messages).map(({ label, value, icon }) => <SummaryItem key={label} label={label} value={value} icon={icon}/>)}
           </div>
         </aside>
 
@@ -1169,24 +1069,10 @@ export default function Contact() {
         >
           <header className="chat-header">
             <div className="chat-profile">
-              <div className="profile-image">
-                <img
-                  src={mahmoudAi}
-                  alt="Mahmoud"
-                />
-
-                <span />
-              </div>
-
+              <div className="profile-image"><ContactRobot/><span/></div>
               <div>
-                <strong>
-                  Mahmoud · Software Engineer
-                </strong>
-
-                <span className="profile-status">
-                  <i />
-                  Available for projects
-                </span>
+                <strong>Portfolio Assistant</strong>
+                <span className="profile-status"><i/> Guided project request</span>
               </div>
             </div>
 
@@ -1228,14 +1114,17 @@ export default function Contact() {
                 aria-label="Clear conversation"
                 title="Clear conversation"
               >
-                <Trash2 size={17} />
+                <RotateCcw size={18} />
+              </button>
+              <button type="button" className="clear-chat-button contact-expand" onClick={() => setExpanded(value => !value)} aria-label={expanded ? "Exit expanded chat" : "Expand chat"} aria-pressed={expanded}>
+                {expanded ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}
               </button>
             </div>
           </header>
 
           {/* MOBILE MINI SUMMARY */}
 
-          <MobileRequestStrip data={data} />
+          <MobileRequestStrip data={data} messages={messages} />
 
           {showClearConfirm && (
             <div className="clear-popover">
@@ -1274,16 +1163,13 @@ export default function Contact() {
             </div>
           )}
 
-          <div className="chat-body">
-            <div className="chat-date">
-              TODAY
-            </div>
+          <div className="chat-body" ref={chatBodyRef}>
+
 
             {messages.map((message) => (
               <div key={message.id}>
                 <ChatMessage
                   message={message}
-                  image={mahmoudAi}
                   editing={
                     editingMessageId ===
                     message.id
@@ -1335,10 +1221,19 @@ export default function Contact() {
               </div>
             ))}
 
+            {step === STEPS.NAME && !data.name && !typing && messages.length > 0 && (
+              <div className="contact-chat-suggestions" dir="ltr" lang="en">
+                <p>Explore the portfolio before we begin:</p>
+                <div>
+                  <Link to="/#projects"><Layers3 size={17}/> Explore Projects</Link>
+                  <Link to="/#services"><BriefcaseBusiness size={17}/> My Services</Link>
+                  <Link to="/#about"><Code2 size={17}/> Tech & Skills</Link>
+                  <Link to="/ai-assistant"><Sparkles size={17}/> Ask the Assistant</Link>
+                </div>
+              </div>
+            )}
             {typing && (
-              <TypingMessage
-                image={mahmoudAi}
-              />
+              <TypingMessage />
             )}
 
             {!typing &&
@@ -1361,9 +1256,6 @@ export default function Contact() {
                             }
                             className="project-choice"
                           >
-                            <span className="choice-number">
-                              {project.id}
-                            </span>
 
                             <span className="choice-icon">
                               <Icon size={17} />
@@ -1431,7 +1323,7 @@ export default function Contact() {
                             }
                           >
                             <span className="country-flag">
-                              {country.flag}
+                              <CountryFlag country={country}/>
                             </span>
 
                             <span className="country-name">
@@ -1544,7 +1436,7 @@ export default function Contact() {
                         </strong>
 
                         <small>
-                          Continue there
+                          Deliver via WhatsApp
                         </small>
                       </div>
 
@@ -1572,7 +1464,7 @@ export default function Contact() {
                         </strong>
 
                         <small>
-                          Reply by email
+                          Deliver via email
                         </small>
                       </div>
 
@@ -1601,12 +1493,7 @@ export default function Contact() {
                     </strong>
 
                     <p>
-                      I&apos;ll reply via{" "}
-                      {data.contactMethod ===
-                      "whatsapp"
-                        ? "WhatsApp"
-                        : "email"}
-                      .
+                      Preferred reply: {data.contactMethod === "whatsapp" ? "WhatsApp" : "email"}. Not sent yet.
                     </p>
                   </div>
 
@@ -1620,7 +1507,7 @@ export default function Contact() {
                 </div>
               )}
 
-            <div ref={bottomRef} />
+
           </div>
 
           <footer className="chat-composer">
@@ -1637,7 +1524,7 @@ export default function Contact() {
                   data.country ? (
                     <div className="phone-prefix">
                       <span>
-                        {data.country.flag}
+                        <CountryFlag country={data.country}/>
                       </span>
 
                       <strong>
@@ -1687,6 +1574,8 @@ export default function Contact() {
                           : "text"
                       }
                       value={input}
+                      inputMode={step === STEPS.PHONE ? "tel" : undefined}
+                      autoComplete={step === STEPS.PHONE ? "tel" : step === STEPS.EMAIL ? "email" : step === STEPS.NAME ? "name" : undefined}
                       placeholder={placeholder}
                       onChange={(event) => {
                         setInput(
@@ -1757,7 +1646,7 @@ export default function Contact() {
 
             <div className="composer-privacy">
               <ShieldCheck size={12} />
-              Your information stays private.
+              Your answers stay on this page until submission is connected.
             </div>
           </footer>
         </section>
@@ -1770,9 +1659,12 @@ export default function Contact() {
    MESSAGE
 ========================================================= */
 
+function ContactRobot() {
+  return <span className="contact-robot" aria-hidden="true"><i className="contact-robot-ear left"/><i className="contact-robot-ear right"/><span className="contact-robot-face"><i/><i/></span></span>;
+}
+
 function ChatMessage({
   message,
-  image,
   editing,
   editValue,
   editError,
@@ -1794,7 +1686,7 @@ function ChatMessage({
     >
       {!isUser && (
         <div className="message-profile">
-          <img src={image} alt="" />
+          <ContactRobot/>
         </div>
       )}
 
@@ -2000,7 +1892,7 @@ function InlineOptionEditor({
                   }
                 >
                   <span>
-                    {country.flag}
+                    <CountryFlag country={country}/>
                   </span>
 
                   <strong>
@@ -2079,41 +1971,8 @@ function InlineOptionEditor({
    MOBILE REQUEST STRIP
 ========================================================= */
 
-function MobileRequestStrip({
-  data,
-}) {
-  const items = [
-    {
-      label: "Name",
-      value: data.name,
-      icon: UserRound,
-    },
-    {
-      label: "Email",
-      value: data.email,
-      icon: Mail,
-    },
-    {
-      label: "Project",
-      value: data.project,
-      icon: BriefcaseBusiness,
-    },
-    {
-      label: "Budget",
-      value: data.budget,
-      icon: CircleDollarSign,
-    },
-    {
-      label: "Reply",
-      value: data.contactMethod
-        ? data.contactMethod ===
-          "whatsapp"
-          ? "WhatsApp"
-          : "Email"
-        : "",
-      icon: MessageCircle,
-    },
-  ].filter((item) => item.value);
+function MobileRequestStrip({ data, messages }) {
+  const items = requestItems(data, messages).filter(item => item.value);
 
   if (!items.length) return null;
 
@@ -2149,13 +2008,11 @@ function MobileRequestStrip({
    TYPING
 ========================================================= */
 
-function TypingMessage({
-  image,
-}) {
+function TypingMessage() {
   return (
     <div className="message-line message-line--bot typing-line">
       <div className="message-profile">
-        <img src={image} alt="" />
+        <ContactRobot/>
       </div>
 
       <div className="typing-message">
