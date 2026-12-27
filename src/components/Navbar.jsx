@@ -1,3 +1,5 @@
+import { t, useLanguage } from "../lib/i18n";
+import { transitionLanguage } from "../lib/languageTransition";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "../styles/Navbar.css";
@@ -15,6 +17,7 @@ const navItems = [
 let initialNavbarMounted = false;
 
 function NavIcon({ name }) {
+  useLanguage();
   const paths = {
     home: <><path d="m3 10 9-7 9 7"/><path d="M5 9v11h5v-6h4v6h5V9"/></>,
     services: <><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></>,
@@ -22,8 +25,9 @@ function NavIcon({ name }) {
     projects: <><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13l-2 2 2 2m8-4 2 2-2 2m-3-5-2 6"/></>,
     ai: <><rect x="4.5" y="7" width="15" height="12" rx="4"/><path d="M12 7V3m-2 0h4M4.5 12H2m17.5 0H22M9 15.5h6"/><circle cx="9" cy="11.5" r=".9"/><circle cx="15" cy="11.5" r=".9"/></>,
     contact: <><path d="M20 14a3 3 0 0 1-3 3H9l-5 4v-5a3 3 0 0 1-1-2V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3Z"/><path d="M7 8h9M7 12h6"/></>,
+    language: <><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></>,
   };
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{t(paths[name])}</svg>;
 }
 
 function findTarget(item) {
@@ -62,11 +66,13 @@ function scrollToTarget(target) {
 }
 
 function Navbar() {
+  const language = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState("home");
   const [splashVisible, setSplashVisible] = useState(location.pathname === "/");
   const [showLabels, setShowLabels] = useState(false);
+  const [languageBusy, setLanguageBusy] = useState(false);
   const barRef = useRef(null);
   const initialHomePending = useRef(!initialNavbarMounted && location.pathname === "/");
 
@@ -213,7 +219,7 @@ function Navbar() {
 
   return (
     <header className={`new-navbar floating-nav${splashVisible ? " nav-during-splash" : ""}`} ref={barRef} inert={splashVisible}>
-      <nav className={`floating-nav-bar${showLabels ? " show-labels" : ""}`} aria-label="Main navigation"
+      <nav className={`floating-nav-bar${showLabels ? " show-labels" : ""}`} aria-label={t("Main navigation")}
         style={{
           "--active-shift": `${Math.max(0, activeIndex) * 100}%`,
           gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))`,
@@ -225,16 +231,29 @@ function Navbar() {
           return (
             <a key={item.id} href={item.route || `/#${item.targets[0]}`}
               className={`floating-nav-item${activeSection === item.id ? " is-current" : ""}`}
-              aria-label={item.label} aria-current={activeSection === item.id ? (item.route ? "page" : "location") : undefined}
+              aria-label={t(item.label)} aria-current={activeSection === item.id ? (item.route ? "page" : "location") : undefined}
               style={{ "--nav-index": index }} onClick={event => navigateTo(event, item)}>
               <span className="floating-nav-slot" aria-hidden="true">
                 <span className="floating-nav-icon"><NavIcon name={item.id} /></span>
-                <span className="floating-nav-label" style={item.id === "ai" ? { whiteSpace: "normal", textAlign: "center", lineHeight: 1.05 } : undefined}>{item.label}</span>
+                <span className="floating-nav-label" style={item.id === "ai" ? { whiteSpace: "normal", textAlign: "center", lineHeight: 1.05 } : undefined}>{t(item.label)}</span>
               </span>
             </a>
           );
         })}
       </nav>
+      <div className="language-toggle" dir="ltr">
+        <button type="button" lang={language === 'ar' ? 'en' : 'ar'}
+          aria-label={language === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
+          aria-describedby="language-tooltip" disabled={languageBusy} aria-busy={languageBusy}
+          onClick={async event => {
+            setLanguageBusy(true);
+            try { await transitionLanguage(language === 'ar' ? 'en' : 'ar', event.currentTarget); }
+            finally { setLanguageBusy(false); }
+          }}>
+          <NavIcon name="language" />
+        </button>
+        <span id="language-tooltip" role="tooltip">{language === 'ar' ? 'English' : 'العربية'}</span>
+      </div>
     </header>
   );
 }

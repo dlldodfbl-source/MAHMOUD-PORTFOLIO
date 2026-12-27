@@ -3358,3 +3358,31 @@
   .contact-redesign .contact-request-fields .summary-item strong { font-size: 11px; }
   .contact-redesign .contact-request-fields .summary-item small { font-size: 10px; }
 }
+.contact-error-toast {
+  position: fixed; bottom: 24px; left: 50%; z-index: 1100;
+  display: flex; align-items: center; gap: 10px;
+  width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box;
+  padding: 13px 16px; border: 1px solid #cddfd1; border-radius: 16px;
+  background: #f5faf3; color: #174b35; box-shadow: 0 8px 30px #173c2026;
+  font-size: 13px; line-height: 1.5; transform: translateX(-50%);
+  animation: contactToastIn .25s ease-out both;
+}
+.contact-error-toast > svg { flex-shrink: 0; }
+.contact-error-toast button {
+  display: grid; place-items: center; flex-shrink: 0; padding: 5px;
+  border: 0; border-radius: 7px; background: transparent; color: inherit; cursor: pointer;
+}
+.contact-error-toast button:hover { background: #e1ede1; }
+@keyframes contactToastIn {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-error-toast { animation: none; }
+}
+
+/* Keep the role badge anchored to the portrait on narrow screens. */
+@media (max-width:800px) {
+  .contact-redesign .contact-portrait-role { right:8px; left:auto; top:auto; bottom:10px; max-width:calc(100% - 16px); box-sizing:border-box; gap:6px; padding:7px 9px; font-size:clamp(9px,2.2vw,12px); line-height:1.5; transform:none; }
+  .contact-redesign .contact-portrait-role svg { width:17px; height:17px; flex-shrink:0; }
+}

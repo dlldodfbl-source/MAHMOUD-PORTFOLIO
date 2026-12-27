@@ -1,3 +1,4 @@
+import { publicT as t, useLanguage } from "../lib/i18n";
 import { memo, useEffect, useRef, useState } from "react";
 import "../styles/Hero.css";
 
@@ -10,23 +11,24 @@ const services = [
     key: "websites",
     name: "Websites",
     icon: "website",
-    subtitle: "Premium websites built to feel fast, clear and modern.",
+    subtitle: "Responsive websites for businesses, brands and individuals.",
     title: ["WEBSITES"],
     description:
-      "Premium websites designed to look sharp, move smoothly and present your work in a polished, professional way.",
+      "I design and develop responsive websites for businesses, brands and individuals.",
   },
   {
     key: "dashboards",
     name: "Admin Dashboards",
     icon: "dashboard",
-    subtitle: "Management systems that keep the workflow clear.",
+    subtitle: "Dashboards for managing your daily work.",
     title: ["ADMIN", "DASHBOARDS"],
     description:
-      "Clear admin dashboards that help teams manage products, orders, users and daily operations with confidence.",
+      "I build dashboards to manage products, orders, users and daily operations.",
   },
 ];
 
 function Icon({ name, ...props }) {
+  useLanguage();
   const paths = {
     website: (
       <>
@@ -75,7 +77,7 @@ function Icon({ name, ...props }) {
       aria-hidden="true"
       {...props}
     >
-      {paths[name]}
+      {t(paths[name])}
     </svg>
   );
 }
@@ -106,8 +108,9 @@ const annotations = [
 ];
 
 const HeroStack = memo(function HeroStack() {
+  useLanguage();
   return (
-    <section className="hero-stage-wrapper hero-scroll-watch" data-reveal aria-label="How a web system is built">
+    <section className="hero-stage-wrapper hero-scroll-watch" data-reveal aria-label={t("How a web system is built")}>
       <div className="hero-stage">
         <div className="hero-stack-scene">
           <div className="hero-stack-halo" aria-hidden="true" />
@@ -118,7 +121,7 @@ const HeroStack = memo(function HeroStack() {
           <div className="hero-stack-art" aria-hidden="true">
             {stackLayers.map((layer) => (
               <div key={layer.key} className={`hero-layer hero-layer--${layer.key}`} style={{ "--order": layer.order }}>
-                <img src={layer.src} alt="" draggable="false" decoding="async" />
+                <img src={layer.src} alt={t("")} draggable="false" decoding="async" />
               </div>
             ))}
           </div>
@@ -129,8 +132,8 @@ const HeroStack = memo(function HeroStack() {
                 <circle cx="3" cy="25" r="2.5" />
               </svg>
               <div>
-                <strong>{label.title}</strong>
-                <small>{label.detail}</small>
+                <strong>{t(label.title)}</strong>
+                <small>{t(label.detail)}</small>
               </div>
             </div>
           ))}
@@ -141,6 +144,7 @@ const HeroStack = memo(function HeroStack() {
 });
 
 function Hero() {
+  useLanguage();
   const [active, setActive] = useState(null);
   const heroRef = useRef(null);
   const openTimer = useRef(null);
@@ -314,15 +318,15 @@ function Hero() {
       >
         <section className="hero-services">
           <div className="hero-services-heading hero-scroll-watch" data-reveal>
-            <span className="hero-services-kicker">SOFTWARE ENGINEERING</span>
-            <h2 className="hero-headline" aria-label="BEYOND THE INTERFACE.">
-              <span className="hero-headline-row" aria-hidden="true"><span className="hero-headline-text" style={{ "--text-order": 1 }}>BEYOND</span></span>
+            <span className="hero-services-kicker">{t("SOFTWARE ENGINEERING")}</span>
+            <h2 className="hero-headline" aria-label={t("BEYOND THE INTERFACE")}>
+              <span className="hero-headline-row" aria-hidden="true"><span className="hero-headline-text" style={{ "--text-order": 1 }}>{t("BEYOND")}</span></span>
               <span className="hero-headline-row hero-headline-row--technical" aria-hidden="true">
-                <span className="hero-headline-text" style={{ "--text-order": 2 }}>THE</span>
+                <span className="hero-headline-text" style={{ "--text-order": 2 }}>{t("THE")}</span>
                 <span className="hero-technical-line" />
               </span>
               <span className="hero-interface" aria-hidden="true">
-                <span className="hero-headline-row"><span className="hero-headline-text" style={{ "--text-order": 3 }}>INTERFACE.</span></span>
+                <span className="hero-headline-row"><span className="hero-headline-text" style={{ "--text-order": 3 }}>{t("INTERFACE")}</span></span>
                 <svg className="hero-selection-border" preserveAspectRatio="none" viewBox="0 0 100 100">
                   <rect x="1" y="1" width="98" height="98" pathLength="1" />
                 </svg>
@@ -335,7 +339,7 @@ function Hero() {
           </div>
 
           <div className="hero-service-list">
-            <span className="hero-list-caption hero-scroll-watch" data-reveal>EXPLORE MY WORK</span>
+            <span className="hero-list-caption hero-scroll-watch" data-reveal>{t("EXPLORE MY WORK")}</span>
             {services.map((service) => (
               <button
                 type="button"
@@ -358,8 +362,8 @@ function Hero() {
               >
                 <span className="hero-service-icon"><Icon name={service.icon} /></span>
                 <span className="hero-service-copy">
-                  <strong>{service.name}</strong>
-                  <small>{service.subtitle}</small>
+                  <strong>{t(service.name)}</strong>
+                  <small>{t(service.subtitle)}</small>
                 </span>
                 <span className="hero-service-end"><Icon name="expand" /></span>
               </button>
@@ -379,34 +383,34 @@ function Hero() {
                     id={`hero-panel-${service.key}`}
                     className={`hero-reveal-panel${shown ? " is-visible" : ""}${isSingle ? " hero-reveal-panel--single" : ""}`}
                     aria-hidden={!shown}
-                    aria-label={service.name}
+                    aria-label={t(service.name)}
                     data-reveal
                   >
                     <button
                       className="hero-reveal-close"
                       type="button"
                       tabIndex={shown ? 0 : -1}
-                      aria-label="Close details"
+                      aria-label={t("Close details")}
                       onClick={() => dismiss(true)}
                     >
                       <Icon name="close" />
                     </button>
 
-                    <h2 className={`hero-reveal-title${isSingle ? " hero-reveal-title--single" : ""}`} aria-label={service.title.join(" ")}>
+                    <h2 className={`hero-reveal-title${isSingle ? " hero-reveal-title--single" : ""}`} aria-label={t(service.title.join(" "))}>
                       <span className="hero-reveal-title-mask" aria-hidden="true">
                         {service.title.map((word, i) => (
                           <span className="hero-reveal-word" key={word} style={{ "--reveal": i }}>
-                            {word}
-                            {i < service.title.length - 1 ? " " : ""}
+                            {t(word)}
+                            {t(i < service.title.length - 1 ? " " : "")}
                           </span>
                         ))}
                       </span>
                     </h2>
 
-                    <p className="hero-reveal-description">{service.description}</p>
+                    <p className="hero-reveal-description">{t(service.description)}</p>
 
                     <a href="#projects" className="hero-reveal-cta" tabIndex={shown ? 0 : -1} onClick={close}>
-                      <span>View Projects</span>
+                      <span>{t("View Projects")}</span>
                       <span className="hero-reveal-cta-end"><Icon name="projects" /></span>
                     </a>
                   </section>
@@ -420,9 +424,8 @@ function Hero() {
       </main>
 
       <footer className="hero-footer hero-scroll-watch" data-reveal>
-        <div className="hero-footer-location"><span>FULL-STACK DEVELOPER</span></div>
-        <a className="hero-scroll" href="#work"><Icon name="mouse" /><span>SCROLL TO EXPLORE</span></a>
-        <a className="hero-footer-work" href="#work">EXPLORE WORK <Icon name="folder" /></a>
+        <div className="hero-footer-location"><span>{t("FULL-STACK DEVELOPER")}</span></div>
+        <a className="hero-footer-work" href="#work">{t("EXPLORE WORK")}<Icon name="folder" /></a>
       </footer>
     </section>
   );

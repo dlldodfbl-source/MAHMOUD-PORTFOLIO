@@ -1,3 +1,4 @@
+import { publicT as t, useLanguage } from "../lib/i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "../styles/ProjectGallery.css";
 
@@ -19,11 +20,12 @@ const projectImages = {
 
 
 function ProjectImage({ project, eager = false }) {
+  useLanguage();
   
   const src = projectImages[project.id];
   return (
     <img src={src}
-      alt={`${project.name} website preview`} loading={eager ? "eager" : "lazy"}
+      alt={t(`${project.name} website preview`)} loading={eager ? "eager" : "lazy"}
       decoding="async" draggable={false} />
   );
 }
@@ -34,6 +36,7 @@ function slotFor(index, active) {
 }
 
 export default function ProjectGallery() {
+  const language = useLanguage();
   const [active, setActive] = useState(0);
   const sectionRef = useRef(null);
   const titleRef = useRef(null);
@@ -43,6 +46,7 @@ export default function ProjectGallery() {
   const runningFlights = useRef(new Map());
   const gesture = useRef(null);
   const suppressClick = useRef(0);
+  const pointerType = useRef(null);
   const current = projects[active];
 
   useEffect(() => {
@@ -173,6 +177,7 @@ export default function ProjectGallery() {
   }
 
   function onPointerDown(event) {
+    pointerType.current = event.pointerType;
     suppressClick.current = 0;
     if (event.pointerType !== "touch") return;
     gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -190,18 +195,18 @@ export default function ProjectGallery() {
   }
 
   return (
-    <section id="projects" className="project-gallery" dir="ltr" ref={sectionRef}
+    <section id="projects" className="project-gallery"  ref={sectionRef}
       aria-labelledby="pg-title" style={{ "--pg-accent": current.tone }}>
       <div className="pg-ambient" key={current.id} aria-hidden="true"
         style={{ "--pg-light": current.light }} />
       <div className="pg-shell">
         <header className="pg-heading" ref={titleRef}>
-          <p className="pg-featured-note">A selection of my best work — more projects to come.</p>
-          <h2 id="pg-title" aria-label="Projects">
-            {Array.from("Projects").map((letter, index) => (
+          <p className="pg-featured-note">{t("A selection of projects I have worked on")}</p>
+          <h2 id="pg-title" aria-label={t("Projects")}>
+            {(language === "ar" ? [t("Projects")] : Array.from("Projects")).map((letter, index) => (
               <span className="pg-title-mask" aria-hidden="true" key={index}
                 style={{ "--pg-letter": index, "--pg-from": index % 2 ? "-105%" : "105%" }}>
-                <span className="pg-title-letter">{letter}</span>
+                <span className="pg-title-letter">{t(letter)}</span>
               </span>
             ))}
           </h2>
@@ -217,7 +222,7 @@ export default function ProjectGallery() {
                   data-pg-project={project.id} draggable={false}
                   className={`pg-cover pg-slot-${slot + 2}${slot === 0 ? " pg-cover-active" : ""}`}
                   style={{ "--tile-accent": project.tone, "--tile-surface": project.surface, "--pg-enter-delay": `${index * 110}ms` }}
-                  aria-label={slot === 0 ? `Visit ${project.name} website (opens in a new tab)` : `Select ${project.name}`}
+                  aria-label={t(`Visit ${project.name} website (opens in a new tab)`)}
                   onKeyDown={event => {
                     if (slot !== 0 && event.key === " ") {
                       event.preventDefault();
@@ -229,10 +234,11 @@ export default function ProjectGallery() {
                       event.preventDefault();
                       return;
                     }
-                    if (slot !== 0) {
+                    if (slot !== 0 && pointerType.current !== "touch" && event.detail !== 0) {
                       event.preventDefault();
                       select(index);
                     }
+                    pointerType.current = null;
                     // Active card: allow the native link to open the real site.
                   }}>
                   <span className="pg-cover-surface">
@@ -245,12 +251,12 @@ export default function ProjectGallery() {
             })}
           </div>
 
-          <nav className="pg-project-picker" aria-label="Choose a project">
+          <nav className="pg-project-picker" aria-label={t("Choose a project")}>
             {projects.map((project, index) => (
               <button type="button" key={project.id}
                 className={active === index ? "pg-picked" : undefined}
                 aria-pressed={active === index} onClick={() => select(index)}>
-                {project.name}
+                {t(project.name)}
               </button>
             ))}
           </nav>

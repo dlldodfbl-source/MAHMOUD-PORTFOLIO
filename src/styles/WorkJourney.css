@@ -267,7 +267,7 @@
 .journey-track {
   --journey-progress: 0;
   --journey-rail-start: 55svh;
-  --journey-rail-length: 330svh;
+  --journey-rail-length: 440svh;
 
   position: relative;
   display: grid;
@@ -1007,7 +1007,7 @@
 }
 
 .journey-progress-end-cap {
-  border-color: color-mix(in srgb, #df4fa7 50%, rgba(17, 17, 15, .25));
+  border-color: color-mix(in srgb, #087f67 50%, rgba(17, 17, 15, .25));
 }
 
 /* =========================================================
@@ -1309,6 +1309,7 @@
 }
 
 .journey-year.is-active .journey-year-ghost { transform: translateX(3%); }
+.journey-year-content .journey-technologies-note { margin-top:28px; margin-bottom:14px; font-size:clamp(13px,1.1vw,16px); line-height:1.8; }
 
 /* =========================================================
    YEAR ENERGY SIGNATURE
@@ -1719,3 +1720,4 @@
     translate: none !important;
   }
 }
+

@@ -1,4 +1,6 @@
+import { countryName, t, useLanguage } from "../lib/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { api } from "../lib/api";
 import { Link } from "react-router-dom";
 import { getCountries, getCountryCallingCode, parsePhoneNumberFromString, validatePhoneNumberLength } from "libphonenumber-js/max";
 import phoneExamples from "libphonenumber-js/examples.mobile.json";
@@ -50,7 +52,7 @@ const STEPS = {
   PHONE: "phone",
   BUDGET: "budget",
   DESCRIPTION: "description",
-  CONTACT: "contact",
+  REVIEW: "review",
   DONE: "done",
 };
 
@@ -62,7 +64,7 @@ const STEP_ORDER = [
   STEPS.PHONE,
   STEPS.BUDGET,
   STEPS.DESCRIPTION,
-  STEPS.CONTACT,
+  STEPS.REVIEW,
 ];
 
 const PROJECTS = [
@@ -93,6 +95,7 @@ const COUNTRIES = getCountries().map(code => ({
 })).sort((a, b) => a.name.localeCompare(b.name, "en"));
 
 function CountryFlag({ country }) {
+  useLanguage();
   return <span className={"contact-country-flag fi fi-" + country.code.toLowerCase()} aria-hidden="true"/>;
 }
 
@@ -135,7 +138,6 @@ function requestItems(data, messages = []) {
     { label: "Phone", value: data.phone, icon: Phone },
     { label: "Budget", value: data.budget || (answered(STEPS.BUDGET) ? "Not specified" : ""), icon: CircleDollarSign },
     { label: "Project details", value: data.description || (answered(STEPS.DESCRIPTION) ? "Not provided" : ""), icon: Pencil },
-    { label: "Contact method", value: data.contactMethod === "whatsapp" ? "WhatsApp" : data.contactMethod === "email" ? "Email" : "", icon: MessageCircle },
   ];
 }
 
@@ -166,6 +168,7 @@ const createUserMessage = (text, field) => ({
 ========================================================= */
 
 export default function Contact() {
+  const language = useLanguage();
   const [messages, setMessages] = useState([]);
   const [step, setStep] = useState(STEPS.NAME);
   const [typing, setTyping] = useState(false);
@@ -197,9 +200,16 @@ export default function Contact() {
     phone: "",
     budget: "",
     description: "",
-    contactMethod: "",
   });
 
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  useEffect(() => {
+    if (!submitError) return;
+    const timer = setTimeout(() => setSubmitError(""), 5000);
+    return () => clearTimeout(timer);
+  }, [submitError]);
+  const submissionLock = useRef(false);
   const resumeAfterPhone = useRef(null);
   const chatBodyRef = useRef(null);
   const [expanded, setExpanded] = useState(false);
@@ -483,7 +493,7 @@ export default function Contact() {
       if (resumeAfterPhone.current) {
         const resume = resumeAfterPhone.current;
         resumeAfterPhone.current = null;
-        setStep(resume === STEPS.DONE ? STEPS.CONTACT : resume);
+        setStep(resume === STEPS.DONE ? STEPS.REVIEW : resume);
         await botReply("Your phone number has been updated. Please review your details before continuing.");
         return;
       }
@@ -501,11 +511,11 @@ export default function Contact() {
         description: value,
       }));
 
-      setStep(STEPS.CONTACT);
+      setStep(STEPS.REVIEW);
 
       await botSequence([
-        "Please double-check your contact information so Mahmoud can reach you.",
-        "How would you prefer this request to be delivered to Mahmoud?",
+        "Review your contact information so Mahmoud's team can reach you",
+        "Review and confirm your request to send it to Mahmoud's team",
       ]);
     }
   };
@@ -640,65 +650,45 @@ export default function Contact() {
       description: "",
     }));
 
-    setStep(STEPS.CONTACT);
+    setStep(STEPS.REVIEW);
 
     await botSequence([
-      "Please double-check your contact information so Mahmoud can reach you.",
-      "How would you prefer this request to be delivered to Mahmoud?",
+      "Review your contact information so Mahmoud's team can reach you",
+      "Review and confirm your request to send it to Mahmoud's team",
     ]);
   };
 
   /* =========================================================
-     CONTACT
+     REVIEW AND SUBMIT
   ========================================================= */
 
-  const selectContactMethod = async (method) => {
-    if (typing) return;
-
-    const label =
-      method === "whatsapp"
-        ? "WhatsApp"
-        : "Email";
-
-    setMessages((prev) => [
-      ...prev,
-      createUserMessage(
-        label,
-        STEPS.CONTACT
-      ),
-    ]);
-
-    const finalData = {
-      ...data,
-      contactMethod: method,
-    };
-
-    setData(finalData);
-
-    // Hide contact choices immediately; prevents the old selector from
-    // flashing between the two final bot messages.
-    setStep(STEPS.DONE);
-
-    await botSequence([
-      `Your preferred contact method is ${label}.`,
-      {
-        text: "Your request is ready to review. Sending requests is not connected yet.",
-        type: "success",
-      },
-    ]);
-
-    // The request remains in the browser until a real submission endpoint is configured.
+  const submitRequest = async () => {
+    if (submissionLock.current || step !== STEPS.REVIEW || editingMessageId || optionEdit) return;
+    submissionLock.current = true;
+    setSubmitting(true); setSubmitError("");
+    try {
+      const saved = await api("/api/requests", { method: "POST", body: JSON.stringify({
+        name: data.name, email: data.email, phoneNumber: data.phone,
+        country: data.country.name, projectType: data.project,
+        budget: data.budget || "Not specified", message: data.description,
+      }) });
+      if (!Number.isInteger(saved?.id) || saved.id <= 0) throw new Error("Request was not confirmed.");
+      setStep(STEPS.DONE);
+      await botReply("Your request has been submitted successfully, Mahmoud's team will contact you within 24 hours", "success");
+    } catch {
+      setSubmitError("Something went wrong. Please try again in a moment.");
+      submissionLock.current = false;
+    } finally { setSubmitting(false); }
   };
-
-  /* =========================================================
-     API
-  ========================================================= */
 
   /* =========================================================
      CLEAR
   ========================================================= */
 
   const clearConversation = async () => {
+    if (submitting) return;
+    submissionLock.current = false;
+    setSubmitError("");
     pendingWaits.current.forEach((resolve, timer) => { clearTimeout(timer); resolve(false); });
     pendingWaits.current.clear();
     resumeAfterPhone.current = null;
@@ -721,7 +711,6 @@ export default function Contact() {
       phone: "",
       budget: "",
       description: "",
-      contactMethod: "",
     });
 
     setStep(STEPS.NAME);
@@ -744,13 +733,12 @@ export default function Contact() {
   ========================================================= */
 
   const startEditing = (message) => {
-    if (typing) return;
+    if (typing || submitting || step === STEPS.DONE) return;
     if (
       [
         STEPS.PROJECT,
         STEPS.COUNTRY,
         STEPS.BUDGET,
-        STEPS.CONTACT,
       ].includes(message.field)
     ) {
       setOptionEdit({
@@ -927,27 +915,6 @@ export default function Contact() {
     cancelOptionEdit();
   };
 
-  const updateContactEdit = (method) => {
-    if (!optionEdit) return;
-
-    const label =
-      method === "whatsapp"
-        ? "WhatsApp"
-        : "Email";
-
-    replaceOptionMessage(
-      optionEdit.messageId,
-      label
-    );
-
-    setData((prev) => ({
-      ...prev,
-      contactMethod: method,
-    }));
-
-    cancelOptionEdit();
-  };
-
   /* =========================================================
      FILTER COUNTRIES
   ========================================================= */
@@ -966,9 +933,9 @@ export default function Contact() {
           country.name
             .toLowerCase()
             .includes(query) ||
-          country.dial.includes(query) || country.code.toLowerCase().includes(query)
+          countryName(country, language).toLowerCase().includes(query) || country.dial.includes(query) || country.code.toLowerCase().includes(query)
       );
-    }, [countrySearch]);
+    }, [countrySearch, language]);
 
   const filteredEditCountries =
     useMemo(() => {
@@ -984,9 +951,9 @@ export default function Contact() {
           country.name
             .toLowerCase()
             .includes(query) ||
-          country.dial.includes(query) || country.code.toLowerCase().includes(query)
+          countryName(country, language).toLowerCase().includes(query) || country.dial.includes(query) || country.code.toLowerCase().includes(query)
       );
-    }, [optionCountrySearch]);
+    }, [optionCountrySearch, language]);
 
   /* =========================================================
      KEY
@@ -1027,6 +994,13 @@ export default function Contact() {
 
   return (
     <main className={"contact-page contact-redesign" + (expanded ? " contact-chat-expanded" : "")}>
+      {submitError && (
+        <div className="contact-error-toast" role="alert" aria-atomic="true">
+          <AlertCircle size={19} aria-hidden="true" />
+          <span>{t(submitError)}</span>
+          <button type="button" aria-label={t("Dismiss notification")} onClick={() => setSubmitError("")}><X size={16} /></button>
+        </div>
+      )}
       <div
         className="contact-decoration"
         aria-hidden="true"
@@ -1041,19 +1015,19 @@ export default function Contact() {
 
         <aside className="contact-side contact-side--visible">
           <div className="contact-story">
-            <div className="contact-eyebrow contact-reveal reveal-1"><span/> LET&apos;S WORK TOGETHER</div>
-            <h1 className="contact-reveal reveal-2">Talk to<br/><span>Mahmoud</span></h1>
-            <p className="contact-description contact-reveal reveal-3">Please complete the form with your contact details and project information so we can start working together.</p>
+            <div className="contact-eyebrow contact-reveal reveal-1">{t("LET'S WORK TOGETHER")}</div>
+            <h1 className="contact-reveal reveal-2">{t("Talk to")}<br/><span>{t("Mahmoud")}</span></h1>
+            <p className="contact-description contact-reveal reveal-3">{t("Please complete the form with your contact details and project information so we can start working together.")}</p>
           </div>
           <figure className="contact-portrait contact-reveal">
             <div className="contact-portrait-shape" aria-hidden="true"/>
             <div className="contact-portrait-frame">
-              <img src={mahmoudPortrait} alt="Mahmoud working on his laptop" width="720" height="1280" fetchPriority="high" decoding="async"/>
+              <img src={mahmoudPortrait} alt={t("Mahmoud working on his laptop")} width="720" height="1280" fetchPriority="high" decoding="async"/>
               <span className="contact-portrait-orbit" aria-hidden="true"/>
             </div>
-            <figcaption className="contact-portrait-role"><Code2 size={23}/><span>Software<br/><strong>Engineer</strong></span></figcaption>
+            <figcaption className="contact-portrait-role"><Code2 size={23}/><span>{t("Software")}<br/><strong>{t("Engineer")}</strong></span></figcaption>
           </figure>
-          <div className="contact-request-fields contact-reveal reveal-4" aria-label="Your request details">
+          <div className="contact-request-fields contact-reveal reveal-4" aria-label={t("Your request details")}>
             {requestItems(data, messages).map(({ label, value, icon }) => <SummaryItem key={label} label={label} value={value} icon={icon}/>)}
           </div>
         </aside>
@@ -1071,8 +1045,8 @@ export default function Contact() {
             <div className="chat-profile">
               <div className="profile-image"><ContactRobot/><span/></div>
               <div>
-                <strong>Portfolio Assistant</strong>
-                <span className="profile-status"><i/> Guided project request</span>
+                <strong>{t("Portfolio Assistant")}</strong>
+                <span className="profile-status"><i/>{t("Guided project request")}</span>
               </div>
             </div>
 
@@ -1084,7 +1058,7 @@ export default function Contact() {
                     STEP_ORDER.length
                   )}
                   <small>
-                    /{STEP_ORDER.length}
+                    /{t(STEP_ORDER.length)}
                   </small>
                 </span>
 
@@ -1111,12 +1085,13 @@ export default function Contact() {
                 onClick={() =>
                   setShowClearConfirm(true)
                 }
-                aria-label="Clear conversation"
-                title="Clear conversation"
+                disabled={submitting}
+                aria-label={t("Clear conversation")}
+                title={t("Clear conversation")}
               >
                 <RotateCcw size={18} />
               </button>
-              <button type="button" className="clear-chat-button contact-expand" onClick={() => setExpanded(value => !value)} aria-label={expanded ? "Exit expanded chat" : "Expand chat"} aria-pressed={expanded}>
+              <button type="button" className="clear-chat-button contact-expand" onClick={() => setExpanded(value => !value)} aria-label={t(expanded ? "Exit expanded chat" : "Expand chat")} aria-pressed={expanded}>
                 {expanded ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}
               </button>
             </div>
@@ -1133,13 +1108,9 @@ export default function Contact() {
               </div>
 
               <div>
-                <strong>
-                  Clear conversation?
-                </strong>
+                <strong>{t("Clear conversation?")}</strong>
 
-                <p>
-                  Your answers will be removed.
-                </p>
+                <p>{t("Your answers will be removed.")}</p>
               </div>
 
               <div className="clear-actions">
@@ -1148,17 +1119,13 @@ export default function Contact() {
                   onClick={() =>
                     setShowClearConfirm(false)
                   }
-                >
-                  Cancel
-                </button>
+                >{t("Cancel")}</button>
 
                 <button
                   type="button"
                   className="clear-danger"
                   onClick={clearConversation}
-                >
-                  Clear
-                </button>
+                >{t("Clear")}</button>
               </div>
             </div>
           )}
@@ -1210,9 +1177,6 @@ export default function Contact() {
                     onBudget={
                       updateBudgetEdit
                     }
-                    onContact={
-                      updateContactEdit
-                    }
                     onCancel={
                       cancelOptionEdit
                     }
@@ -1223,12 +1187,12 @@ export default function Contact() {
 
             {step === STEPS.NAME && !data.name && !typing && messages.length > 0 && (
               <div className="contact-chat-suggestions" dir="ltr" lang="en">
-                <p>Explore the portfolio before we begin:</p>
+                <p>{t("Explore the portfolio before we begin:")}</p>
                 <div>
-                  <Link to="/#projects"><Layers3 size={17}/> Explore Projects</Link>
-                  <Link to="/#services"><BriefcaseBusiness size={17}/> My Services</Link>
-                  <Link to="/#about"><Code2 size={17}/> Tech & Skills</Link>
-                  <Link to="/ai-assistant"><Sparkles size={17}/> Ask the Assistant</Link>
+                  <Link to="/#projects"><Layers3 size={17}/>{t("Explore Projects")}</Link>
+                  <Link to="/#services"><BriefcaseBusiness size={17}/>{t("My Services")}</Link>
+                  <Link to="/#about"><Code2 size={17}/>{t("Tech & Skills")}</Link>
+                  <Link to="/ai-assistant"><Sparkles size={17}/>{t("Ask the Assistant")}</Link>
                 </div>
               </div>
             )}
@@ -1262,7 +1226,7 @@ export default function Contact() {
                             </span>
 
                             <strong>
-                              {project.label}
+                              {t(project.label)}
                             </strong>
 
                             <ArrowRight
@@ -1274,10 +1238,7 @@ export default function Contact() {
                     )}
                   </div>
 
-                  <p className="action-note">
-                    Choose the closest match.
-                    We can refine the scope later.
-                  </p>
+                  <p className="action-note">{t("Choose the closest match. We can refine the scope later.")}</p>
                 </div>
               )}
 
@@ -1295,7 +1256,7 @@ export default function Contact() {
                             event.target.value
                           )
                         }
-                        placeholder="Search country or code..."
+                        placeholder={t("Search country or code...")}
                       />
 
                       {countrySearch && (
@@ -1327,11 +1288,11 @@ export default function Contact() {
                             </span>
 
                             <span className="country-name">
-                              {country.name}
+                              {t(country.name)}
                             </span>
 
                             <span className="country-code">
-                              {country.dial}
+                              {t(country.dial)}
                             </span>
 
                             <ArrowRight
@@ -1351,9 +1312,7 @@ export default function Contact() {
                   <div className="optional-label">
                     <CircleDollarSign
                       size={12}
-                    />
-                    OPTIONAL
-                  </div>
+                    />{t("OPTIONAL")}</div>
 
                   <div className="budget-list">
                     {BUDGETS.map(
@@ -1370,7 +1329,7 @@ export default function Contact() {
                           <WalletCards
                             size={15}
                           />
-                          {budget}
+                          <bdi dir="ltr">{budget}</bdi>
                         </button>
                       )
                     )}
@@ -1379,9 +1338,7 @@ export default function Contact() {
                       type="button"
                       className="budget-skip"
                       onClick={skipBudget}
-                    >
-                      Skip for now
-                      <ArrowRight
+                    >{t("Skip for now")}<ArrowRight
                         size={14}
                       />
                     </button>
@@ -1395,86 +1352,28 @@ export default function Contact() {
                   <span>
                     <BriefcaseBusiness
                       size={12}
-                    />
-                    PROJECT DETAILS · OPTIONAL
-                  </span>
+                    />{t("PROJECT DETAILS · OPTIONAL")}</span>
 
                   <button
                     type="button"
                     onClick={skipDescription}
-                  >
-                    Skip for now
-                    <ArrowRight
+                  >{t("Skip for now")}<ArrowRight
                       size={13}
                     />
                   </button>
                 </div>
               )}
 
-            {!typing &&
-              step === STEPS.CONTACT && (
-                <div className="chat-action-block">
-                  <div className="method-grid">
-                    <button
-                      type="button"
-                      className="method-card method-card--whatsapp"
-                      onClick={() =>
-                        selectContactMethod(
-                          "whatsapp"
-                        )
-                      }
-                    >
-                      <span>
-                        <MessageCircle
-                          size={20}
-                        />
-                      </span>
-
-                      <div>
-                        <strong>
-                          WhatsApp
-                        </strong>
-
-                        <small>
-                          Deliver via WhatsApp
-                        </small>
-                      </div>
-
-                      <ArrowRight
-                        size={16}
-                      />
-                    </button>
-
-                    <button
-                      type="button"
-                      className="method-card"
-                      onClick={() =>
-                        selectContactMethod(
-                          "email"
-                        )
-                      }
-                    >
-                      <span>
-                        <Mail size={20} />
-                      </span>
-
-                      <div>
-                        <strong>
-                          Email
-                        </strong>
-
-                        <small>
-                          Deliver via email
-                        </small>
-                      </div>
-
-                      <ArrowRight
-                        size={16}
-                      />
-                    </button>
-                  </div>
+            {!typing && step === STEPS.REVIEW && (
+              <div className="chat-action-block">
+                <div className="contact-request-fields" aria-label={t("Review your request")}>
+                  {requestItems(data, messages).map(({ label, value, icon }) => <SummaryItem key={label} label={label} value={value} icon={icon}/>)}
                 </div>
-              )}
+                <button type="button" className="method-card" disabled={submitting || Boolean(editingMessageId || optionEdit)} onClick={submitRequest}>
+                  <span><Send size={20}/></span><div><strong>{t(submitting ? "Submitting..." : "Confirm and submit")}</strong><small>{t("Send your request to Mahmoud")}</small></div><ArrowRight size={16}/>
+                </button>
+              </div>
+            )}
 
             {!typing &&
               step === STEPS.DONE && (
@@ -1484,26 +1383,18 @@ export default function Contact() {
                   </div>
 
                   <div>
-                    <span>
-                      REQUEST READY
-                    </span>
+                    <span>{t("REQUEST SENT")}</span>
 
-                    <strong>
-                      We&apos;re all set.
-                    </strong>
+                    <strong>{t("We're all set.")}</strong>
 
-                    <p>
-                      Preferred reply: {data.contactMethod === "whatsapp" ? "WhatsApp" : "email"}. Not sent yet.
-                    </p>
+                    <p>{t("Your request has been submitted successfully, Mahmoud's team will contact you within 24 hours")}</p>
                   </div>
 
                   <button
                     type="button"
                     onClick={clearConversation}
                   >
-                    <RotateCcw size={15} />
-                    New request
-                  </button>
+                    <RotateCcw size={15} />{t("New request")}</button>
                 </div>
               )}
 
@@ -1528,7 +1419,7 @@ export default function Contact() {
                       </span>
 
                       <strong>
-                        {data.country.dial}
+                        {t(data.country.dial)}
                       </strong>
                     </div>
                   ) : (
@@ -1544,7 +1435,7 @@ export default function Contact() {
                       value={input}
                       rows={1}
                       maxLength={700}
-                      placeholder={placeholder}
+                      placeholder={t(placeholder)}
                       onChange={(event) => {
                         setInput(
                           event.target.value
@@ -1576,7 +1467,7 @@ export default function Contact() {
                       value={input}
                       inputMode={step === STEPS.PHONE ? "tel" : undefined}
                       autoComplete={step === STEPS.PHONE ? "tel" : step === STEPS.EMAIL ? "email" : step === STEPS.NAME ? "name" : undefined}
-                      placeholder={placeholder}
+                      placeholder={t(placeholder)}
                       onChange={(event) => {
                         setInput(
                           event.target.value
@@ -1593,6 +1484,7 @@ export default function Contact() {
                     <button
                       type="button"
                       className="composer-clear"
+                      aria-label={t("Clear input")}
                       onClick={() => {
                         setInput("");
                         setInputError("");
@@ -1605,6 +1497,7 @@ export default function Contact() {
                   <button
                     type="button"
                     className="composer-send"
+                    aria-label={t("Send answer")}
                     disabled={
                       !input.trim() ||
                       typing
@@ -1620,7 +1513,7 @@ export default function Contact() {
                     <AlertCircle
                       size={13}
                     />
-                    {inputError}
+                    {t(inputError)}
                   </div>
                 )}
               </>
@@ -1630,24 +1523,18 @@ export default function Contact() {
                   <>
                     <CheckCircle2
                       size={15}
-                    />
-                    Request complete
-                  </>
+                    />{t("Request complete")}</>
                 ) : (
                   <>
                     <ChevronDown
                       size={15}
-                    />
-                    Choose an option above
-                  </>
+                    />{t("Choose an option above")}</>
                 )}
               </div>
             )}
 
             <div className="composer-privacy">
-              <ShieldCheck size={12} />
-              Your answers stay on this page until submission is connected.
-            </div>
+              <ShieldCheck size={12} />{t("Your details are sent when you confirm your request.")}</div>
           </footer>
         </section>
       </section>
@@ -1660,6 +1547,7 @@ export default function Contact() {
 ========================================================= */
 
 function ContactRobot() {
+  useLanguage();
   return <span className="contact-robot" aria-hidden="true"><i className="contact-robot-ear left"/><i className="contact-robot-ear right"/><span className="contact-robot-face"><i/><i/></span></span>;
 }
 
@@ -1673,6 +1561,7 @@ function ChatMessage({
   onCancel,
   onSave,
 }) {
+  useLanguage();
   const isUser =
     message.from === "user";
 
@@ -1726,6 +1615,7 @@ function ChatMessage({
               <button
                 type="button"
                 onClick={onCancel}
+                aria-label={t("Cancel editing")}
               >
                 <X size={13} />
               </button>
@@ -1733,6 +1623,7 @@ function ChatMessage({
               <button
                 type="button"
                 className="editor-save"
+                aria-label={t("Save answer")}
                 onClick={onSave}
               >
                 <Check size={13} />
@@ -1744,7 +1635,7 @@ function ChatMessage({
                 <AlertCircle
                   size={12}
                 />
-                {editError}
+                {t(editError)}
               </p>
             )}
           </div>
@@ -1779,13 +1670,13 @@ function ChatMessage({
                 />
               )}
 
-              <span>
-                {message.text}
+              <span dir={isUser && [STEPS.PHONE, STEPS.EMAIL].includes(message.field) ? "ltr" : "auto"}>
+                {(isUser && ![STEPS.PROJECT, STEPS.COUNTRY, STEPS.BUDGET].includes(message.field) ? message.text : t(message.text))}
               </span>
             </div>
 
             <div className="message-meta">
-              <span>now</span>
+              <span>{t("now")}</span>
 
               {isUser && (
                 <>
@@ -1796,7 +1687,7 @@ function ChatMessage({
                   <button
                     type="button"
                     onClick={onEdit}
-                    title="Edit answer"
+                    title={t("Edit answer")}
                   >
                     <Pencil
                       size={11}
@@ -1826,15 +1717,13 @@ function InlineOptionEditor({
   onProject,
   onCountry,
   onBudget,
-  onContact,
   onCancel,
 }) {
+  useLanguage();
   return (
     <div className="inline-option-editor">
       <div className="inline-editor-head">
-        <span>
-          EDIT ANSWER
-        </span>
+        <span>{t("EDIT ANSWER")}</span>
 
         <button
           type="button"
@@ -1858,7 +1747,7 @@ function InlineOptionEditor({
                 }
               >
                 <Icon size={14} />
-                {project.label}
+                {t(project.label)}
               </button>
             );
           })}
@@ -1877,7 +1766,7 @@ function InlineOptionEditor({
                   event.target.value
                 )
               }
-              placeholder="Search country..."
+              placeholder={t("Search country...")}
             />
           </div>
 
@@ -1896,11 +1785,11 @@ function InlineOptionEditor({
                   </span>
 
                   <strong>
-                    {country.name}
+                    {t(country.name)}
                   </strong>
 
                   <small>
-                    {country.dial}
+                    {t(country.dial)}
                   </small>
                 </button>
               )
@@ -1922,7 +1811,7 @@ function InlineOptionEditor({
               <WalletCards
                 size={14}
               />
-              {budget}
+              <bdi dir="ltr">{budget}</bdi>
             </button>
           ))}
 
@@ -1932,37 +1821,11 @@ function InlineOptionEditor({
               onBudget("")
             }
           >
-            <X size={14} />
-            Not specified
-          </button>
+            <X size={14} />{t("Not specified")}</button>
         </div>
       )}
 
-      {field === STEPS.CONTACT && (
-        <div className="inline-projects">
-          <button
-            type="button"
-            onClick={() =>
-              onContact("whatsapp")
-            }
-          >
-            <MessageCircle
-              size={14}
-            />
-            WhatsApp
-          </button>
 
-          <button
-            type="button"
-            onClick={() =>
-              onContact("email")
-            }
-          >
-            <Mail size={14} />
-            Email
-          </button>
-        </div>
-      )}
     </div>
   );
 }
@@ -1972,6 +1835,7 @@ function InlineOptionEditor({
 ========================================================= */
 
 function MobileRequestStrip({ data, messages }) {
+  useLanguage();
   const items = requestItems(data, messages).filter(item => item.value);
 
   if (!items.length) return null;
@@ -1989,8 +1853,8 @@ function MobileRequestStrip({ data, messages }) {
             >
               <Icon size={12} />
 
-              <span>
-                {item.value}
+              <span dir={["Phone", "Email"].includes(item.label) ? "ltr" : "auto"}>
+                {["Project", "Country", "Budget"].includes(item.label) || (item.label === "Project details" && item.value === "Not provided") ? t(item.value) : item.value}
               </span>
 
               <Check
@@ -2009,6 +1873,7 @@ function MobileRequestStrip({ data, messages }) {
 ========================================================= */
 
 function TypingMessage() {
+  useLanguage();
   return (
     <div className="message-line message-line--bot typing-line">
       <div className="message-profile">
@@ -2033,6 +1898,7 @@ function SummaryItem({
   value,
   icon: Icon,
 }) {
+  useLanguage();
   return (
     <div
       className={`summary-item ${
@@ -2046,10 +1912,10 @@ function SummaryItem({
       </span>
 
       <div>
-        <small>{label}</small>
+        <small>{t(label)}</small>
 
-        <strong>
-          {value || "Waiting..."}
+        <strong dir={["Phone", "Email"].includes(label) ? "ltr" : "auto"}>
+          {["Project", "Country", "Budget"].includes(label) || !value || (label === "Project details" && value === "Not provided") ? t(value || "Waiting...") : value}
         </strong>
       </div>
 
@@ -2070,6 +1936,7 @@ function SummaryItem({
 function ComposerIcon({
   step,
 }) {
+  useLanguage();
   const icons = {
     [STEPS.NAME]: UserRound,
     [STEPS.EMAIL]: Mail,

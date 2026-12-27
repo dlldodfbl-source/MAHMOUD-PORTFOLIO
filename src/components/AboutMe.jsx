@@ -1,3 +1,4 @@
+import { publicT as t, useLanguage } from "../lib/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 import portraitUrl from '../assets/mahmoud-img.png.jpeg';
 import { Link } from "react-router-dom";
@@ -31,36 +32,39 @@ const projects = [
 ];
 
 function TechItem({ id, index }) {
+  useLanguage();
   const { name, Logo, color, mark } = tech[id];
   return <li className="about-tech-item" style={{ "--tech-color": color, "--tech-index": index }}>
-    <span className="about-tech-symbol" aria-hidden="true">{Logo ? <Logo /> : <b>{mark}</b>}</span>
-    <span>{name}</span>
+    <span className="about-tech-symbol" aria-hidden="true">{Logo ? <Logo /> : <b>{t(mark)}</b>}</span>
+    <span>{t(name)}</span>
   </li>;
 }
 
 function ProjectExamples() {
+  useLanguage();
   return projects.map((project) => (
     <article key={project.id} className={`about-project-example about-project-${project.id}`}
       data-about-reveal={project.id}
       style={{ "--project-accent": project.accent }}>
-      <div className="about-project-number"><span>{project.type}</span><i aria-hidden="true" /></div>
-      <h3>{project.name}</h3>
-      <p>{project.subtitle}</p>
-      <span className="about-stack-label">EXAMPLE TECHNOLOGIES</span>
+      <div className="about-project-number"><i aria-hidden="true" /></div>
+      <h3>{t(project.name)}</h3>
+      <p>{t(project.subtitle)}</p>
+      <span className="about-stack-label">{t("EXAMPLE TECHNOLOGIES")}</span>
       <ul className="about-tech-list">{project.stack.map((id, i) => <TechItem key={id} id={id} index={i} />)}</ul>
-      {project.alternative && <div className="about-stack-option"><span>MANAGED ALTERNATIVE</span><ul className="about-tech-list">{project.alternative.map((id, i) => <TechItem key={id} id={id} index={i + project.stack.length} />)}</ul></div>}
-      {project.optional && <div className="about-stack-option"><span>WHEN NEEDED</span><ul className="about-tech-list">{project.optional.map((id, i) => <TechItem key={id} id={id} index={i + project.stack.length} />)}</ul></div>}
+      {project.alternative && <div className="about-stack-option"><span>{t("MANAGED ALTERNATIVE")}</span><ul className="about-tech-list">{project.alternative.map((id, i) => <TechItem key={id} id={id} index={i + project.stack.length} />)}</ul></div>}
+      {project.optional && <div className="about-stack-option"><span>{t("WHEN NEEDED")}</span><ul className="about-tech-list">{project.optional.map((id, i) => <TechItem key={id} id={id} index={i + project.stack.length} />)}</ul></div>}
     </article>
   ));
 }
 
 function Portrait() {
+  useLanguage();
   const [imageFailed, setImageFailed] = useState(false);
   return (
     <figure className="about-integrated-portrait" data-about-reveal="integrated-portrait">
       <div className="about-portrait-frame">
         <div className="about-portrait-mask">
-          {portraitUrl && !imageFailed ? <img src={portraitUrl} alt="Mahmoud Ahmed working on a laptop" loading="lazy" decoding="async" onError={() => setImageFailed(true)} /> : <div className="about-portrait-fallback" role="img" aria-label="Portrait unavailable"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="23" r="11"/><path d="M12 55v-3a20 20 0 0 1 40 0v3"/></svg></div>}
+          {portraitUrl && !imageFailed ? <img src={portraitUrl} alt={t("Mahmoud Ahmed working on a laptop")} loading="lazy" decoding="async" onError={() => setImageFailed(true)} /> : <div className="about-portrait-fallback" role="img" aria-label={t("Portrait unavailable")}><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="23" r="11"/><path d="M12 55v-3a20 20 0 0 1 40 0v3"/></svg></div>}
           <div className="about-photo-slices" aria-hidden="true">{Array.from({ length: 6 }, (_, index) => <span key={index} style={{ "--slice": index }} />)}</div>
           <span className="about-photo-scan" aria-hidden="true" />
         </div>
@@ -71,6 +75,7 @@ function Portrait() {
 }
 
 function AboutMe() {
+  useLanguage();
   const sectionRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -299,10 +304,9 @@ function AboutMe() {
       <div className="about-integrated-inner">
         <header className="about-stack-heading" data-about-reveal="integrated-heading">
           <div>
-            <span className="about-micro">PROJECT FIRST / TECHNOLOGY SECOND</span>
-            <h2 id="about-title"><span><b>EVERY PROJECT</b></span><span><b>NEEDS ITS OWN STACK.</b></span></h2>
+            <h2 id="about-title"><span><b>{t("EVERY PROJECT")}</b></span><span><b>{t("NEEDS ITS OWN STACK")}</b></span></h2>
           </div>
-          <p>Different products need different decisions. I choose the technologies around the business, the users and the way the product needs to grow.</p>
+          <p>{t("Different products need different decisions. I choose the technologies around the business, the users and the way the product needs to grow.")}</p>
         </header>
         <div className="about-project-grid">
           <Portrait />
@@ -310,10 +314,9 @@ function AboutMe() {
         </div>
         <footer className="about-integrated-footer" data-about-reveal="integrated-footer">
           <div className="about-stack-note">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
-            <p><strong>Examples, not fixed formulas.</strong> Every project starts with a careful study of its requirements, users, budget and long-term goals. The right architecture and technologies follow from that analysis.</p>
+            <p>{t("Every project starts with a careful study of its requirements, users, budget and long-term goals. The right architecture and technologies follow from that analysis.")}</p>
           </div>
-          <Link className="about-cover-link" to="/contact">LET'S BUILD SOMETHING <span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8m-8 3h5"/></svg></span></Link>
+          <Link className="about-cover-link" to="/contact">{t("LET'S BUILD SOMETHING")}<span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8m-8 3h5"/></svg></span></Link>
         </footer>
       </div>
     </section>

@@ -1,12 +1,8 @@
+import { publicT as t, useLanguage } from "../lib/i18n";
 import { useEffect, useRef } from "react";
 import "../styles/Footer.css";
 
-import {
-  FaInstagram,
-  FaGithub,
-  FaTiktok,
-  FaArrowUp,
-} from "react-icons/fa6";
+import { FaInstagram, FaTiktok } from "react-icons/fa6";
 
 import { FiArrowUpRight } from "react-icons/fi";
 
@@ -17,24 +13,18 @@ import { FiArrowUpRight } from "react-icons/fi";
 const socials = [
   {
     name: "INSTAGRAM",
-    handle: "@mahmoud",
-    href: "#",
+    handle: "@mahmoudahmad446",
+    href: "https://www.instagram.com/mahmoudahmad446/",
     Icon: FaInstagram,
   },
 
   {
     name: "TIKTOK",
-    handle: "@mahmoud",
-    href: "#",
+    handle: "@.ma7moud_a7med_446",
+    href: "https://www.tiktok.com/@.ma7moud_a7med_446",
     Icon: FaTiktok,
   },
 
-  {
-    name: "GITHUB",
-    handle: "MAHMOUD AHMED",
-    href: "#",
-    Icon: FaGithub,
-  },
 ];
 
 /* =========================================================
@@ -42,6 +32,7 @@ const socials = [
 ========================================================= */
 
 function Footer() {
+  useLanguage();
   const footerRef = useRef(null);
   const revealRefs = useRef([]);
 
@@ -182,12 +173,6 @@ function Footer() {
      BACK TO TOP
   ========================================================= */
 
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
 
   return (
     <footer
@@ -201,9 +186,7 @@ function Footer() {
       <div
         className="footer-ghost"
         aria-hidden="true"
-      >
-        MAHMOUD
-      </div>
+      >{t("MAHMOUD")}</div>
 
       {/* =====================================================
           TOP META
@@ -213,19 +196,10 @@ function Footer() {
         ref={registerReveal}
         className="footer-meta footer-reveal"
       >
-        <span>
-          MAHMOUD AHMED
-        </span>
+        <span>{t("MAHMOUD AHMED")}</span>
 
-        <div className="footer-status">
-          <i />
 
-          AVAILABLE FOR SELECT PROJECTS
-        </div>
-
-        <span>
-          FULL-STACK DEVELOPER
-        </span>
+        <span>{t("FULL-STACK DEVELOPER")}</span>
       </div>
 
       {/* =====================================================
@@ -236,33 +210,21 @@ function Footer() {
         ref={registerReveal}
         className="footer-main footer-reveal"
       >
-        <span className="footer-kicker">
-          HAVE SOMETHING IN MIND?
-        </span>
+        <span className="footer-kicker">{t("HAVE SOMETHING IN MIND?")}</span>
 
         <a
-          href="#contact"
+          href="/contact"
           className="footer-title"
         >
-          <span>
-            LET&apos;S BUILD
-          </span>
+          <span>{t("LET'S BUILD")}</span>
 
-          <span className="footer-title-bottom">
-            SOMETHING
-
-            <i>
+          <span className="footer-title-bottom">{t("SOMETHING")}<i>
               <FiArrowUpRight />
             </i>
           </span>
         </a>
 
-        <p>
-          A website, web application,
-          dashboard or backend system —
-          if the idea is worth building,
-          let&apos;s talk about it.
-        </p>
+        <p>{t("Tell me about your website, application or dashboard")}</p>
       </div>
 
       {/* =====================================================
@@ -294,9 +256,7 @@ function Footer() {
                 }}
               >
                 <div className="footer-social-top">
-                  <span>
-                    0{index + 1}
-                  </span>
+
 
                   <Icon />
                 </div>
@@ -304,11 +264,11 @@ function Footer() {
                 <div className="footer-social-bottom">
                   <div>
                     <strong>
-                      {social.name}
+                      {t(social.name)}
                     </strong>
 
                     <span>
-                      {social.handle}
+                      {t(social.handle)}
                     </span>
                   </div>
 
@@ -329,39 +289,6 @@ function Footer() {
           BOTTOM
       ====================================================== */}
 
-      <div
-        ref={registerReveal}
-        className="footer-bottom footer-reveal"
-      >
-        <div className="footer-bottom-left">
-          <span>
-            © 2026
-          </span>
-
-          <span>
-            MAHMOUD AHMED
-          </span>
-        </div>
-
-        <div className="footer-bottom-center">
-          DESIGNED &amp; BUILT FROM SCRATCH
-        </div>
-
-        <button
-          type="button"
-          className="footer-top-button"
-          onClick={scrollToTop}
-          aria-label="Back to top"
-        >
-          <span>
-            BACK TO TOP
-          </span>
-
-          <i>
-            <FaArrowUp />
-          </i>
-        </button>
-      </div>
 
       {/* =====================================================
           SIDE PROGRESS

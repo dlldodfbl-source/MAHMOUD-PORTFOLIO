@@ -1,3 +1,4 @@
+import { publicT as t, useLanguage } from "../lib/i18n";
 import { memo, useEffect, useRef, useState } from "react";
 import "../styles/WorkJourney.css";
 
@@ -8,10 +9,9 @@ import "../styles/WorkJourney.css";
 const journey = [
   {
     year: "2023",
-    number: "01",
     accent: "#ff4d22",
     label: "FRONTEND",
-    title: ["I STARTED", "WITH THE", "SCREEN."],
+    title: ["I STARTED", "WITH THE", "SCREEN"],
     text:
       "This is where I learned how structure, spacing, responsiveness and small details can completely change how a website feels.",
     skills: ["HTML", "CSS", "JavaScript", "Responsive UI"],
@@ -19,10 +19,9 @@ const journey = [
   },
   {
     year: "2024",
-    number: "02",
     accent: "#315cff",
     label: "INTERACTION",
-    title: ["STATIC WAS", "NOT ENOUGH", "ANYMORE."],
+    title: ["STATIC WAS", "NOT ENOUGH", "ANYMORE"],
     text:
       "I moved deeper into JavaScript, interaction and product-style interfaces — building pages that respond, move and feel intentional.",
     skills: ["JavaScript", "UI Motion", "Components", "UX Thinking"],
@@ -30,10 +29,9 @@ const journey = [
   },
   {
     year: "2025",
-    number: "03",
     accent: "#72d83c",
     label: "BACKEND",
-    title: ["THEN I WENT", "BEHIND THE", "INTERFACE."],
+    title: ["THEN I WENT", "BEHIND THE", "INTERFACE"],
     text:
       "Frontend stopped being enough. I started working with APIs, authentication, databases and the logic that makes an application actually work.",
     skills: [".NET", "REST APIs", "JWT", "SQL", "EF Core"],
@@ -41,14 +39,22 @@ const journey = [
   },
   {
     year: "2026",
-    number: "04",
     accent: "#df4fa7",
     label: "FULL STACK",
-    title: ["NOW I BUILD", "THE WHOLE", "THING."],
+    title: ["NOW I BUILD", "THE WHOLE", "THING"],
     text:
       "Today I connect the interface, application logic, data and deployment into one complete product — while still obsessing over the details people actually see.",
     skills: ["React", ".NET", "SQL", "Deployment", "Production"],
     side: "FROM FIRST PIXEL TO LIVE PRODUCT",
+  },
+  {
+    year: "2027",
+    accent: "#087f67",
+    label: "Founder of Formic",
+    ghost: "FORMIC",
+    title: ["Building Formic"],
+    text: "I now run Formic, an agency specializing in website design and development. With a dedicated team covering every stage of development, we can handle projects of different sizes, from websites and dashboards to web systems and applications.",
+    skills: ["Website Development", "UI/UX Design", "Web Applications", "Software Systems", "Team Collaboration"],
   },
 ];
 
@@ -57,6 +63,7 @@ const journey = [
 ========================================================= */
 
 function ChaosCounter({ value, suffix = "+", active }) {
+  useLanguage();
   const [display, setDisplay] = useState("00");
 
   useEffect(() => {
@@ -92,8 +99,8 @@ function ChaosCounter({ value, suffix = "+", active }) {
 
   return (
     <span className="journey-counter-number">
-      {display}
-      <i>{suffix}</i>
+      {t(display)}
+      <i>{t(suffix)}</i>
     </span>
   );
 }
@@ -103,13 +110,14 @@ function ChaosCounter({ value, suffix = "+", active }) {
 ========================================================= */
 
 const RevealWords = memo(function RevealWords({ children, className = "" }) {
+  useLanguage();
   const words = typeof children === "string" ? children.split(" ") : [];
 
   return (
     <span className={`word-reveal ${className}`}>
       {words.map((word, index) => (
-        <span className="word-reveal-mask" key={`${word}-${index}`}>
-          <span style={{ "--word-delay": `${index * 0.05}s` }}>{word}</span>
+        <span className="word-reveal-mask" key={index}>
+          <span style={{ "--word-delay": `${index * 0.05}s` }}>{t(word)}</span>
         </span>
       ))}
     </span>
@@ -121,10 +129,10 @@ const RevealWords = memo(function RevealWords({ children, className = "" }) {
 ========================================================= */
 
 function WorkJourney() {
+  const language = useLanguage();
   const introRef = useRef(null);
   const rowRefs = useRef([]);
   const trackRef = useRef(null);
-  const progressValueRef = useRef(null);
   const progressBarRef = useRef(null);
   const progressNodeRefs = useRef([]);
   const progressMotionRef = useRef({ current: 0, target: 0, raf: null });
@@ -142,7 +150,7 @@ function WorkJourney() {
     if (!target) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => setIntroVisible(entry.isIntersecting),
+      ([entry]) => { if (entry.isIntersecting) setIntroVisible(true); },
       { threshold: 0.26 }
     );
 
@@ -161,7 +169,7 @@ function WorkJourney() {
           const index = Number(entry.target.dataset.index);
           setVisibleRows((current) => ({
             ...current,
-            [index]: entry.isIntersecting,
+            [index]: current[index] || entry.isIntersecting,
           }));
         });
       },
@@ -211,6 +219,12 @@ function WorkJourney() {
           closest = index;
         }
 
+        // Illuminate progressively as the stage enters the viewport.
+        // The same scroll mapping reverses naturally when scrolling upward.
+        const revealDistance = Math.max(1, Math.min(rowRect.height * 0.65, viewport * 0.85));
+        const fillProgress = Math.max(0, Math.min(1, (viewport - rowRect.top) / revealDistance));
+        const illumination = fillProgress * fillProgress * (3 - 2 * fillProgress);
+
         if (!prefersReducedMotion) {
           const localRaw =
             (viewport * 0.88 - rowRect.top) /
@@ -235,11 +249,14 @@ function WorkJourney() {
       raf = requestAnimationFrame(update);
     };
 
+    const resizeObserver = new ResizeObserver(requestUpdate);
+    rowRefs.current.forEach(row => row && resizeObserver.observe(row));
     update();
     window.addEventListener("scroll", requestUpdate, { passive: true });
     window.addEventListener("resize", requestUpdate);
 
     return () => {
+      resizeObserver.disconnect();
       window.removeEventListener("scroll", requestUpdate);
       window.removeEventListener("resize", requestUpdate);
       if (raf !== null) cancelAnimationFrame(raf);
@@ -251,7 +268,7 @@ function WorkJourney() {
 
      MOBILE-SAFE:
      - no sticky viewport box
-     - rail spans the REAL 2023 -> 2026 document distance
+     - rail spans the REAL 2023 -> 2027 document distance
      - nodes are measured from actual document coordinates
      - visualViewport keeps iPhone/Safari browser chrome from
        throwing the runner out of sync
@@ -382,10 +399,6 @@ function WorkJourney() {
       const percent = Math.round(safeValue * 100);
       if (percent === lastPercent) return;
       lastPercent = percent;
-
-      if (progressValueRef.current) {
-        progressValueRef.current.textContent = String(percent).padStart(2, "0");
-      }
 
       if (progressBarRef.current) {
         progressBarRef.current.setAttribute(
@@ -534,60 +547,38 @@ function WorkJourney() {
         ref={introRef}
         className={`journey-opening ${introVisible ? "is-visible" : ""}`}
       >
-        <div className="journey-opening-meta">
-          <span>03 / MY PATH</span>
-          <span>2023 — 2026</span>
-        </div>
+
 
         <div className="journey-opening-main">
           <div className="journey-opening-copy">
-            <span className="journey-opening-kicker">MY JOURNEY</span>
+            <span className="journey-opening-kicker">{t("MY JOURNEY")}</span>
             <h2 id="journey-title">
-              <RevealWords>LEARNING.</RevealWords>
-              <RevealWords>BUILDING.</RevealWords>
-              <RevealWords className="outline">EVOLVING.</RevealWords>
+              <RevealWords>{language === "ar" ? "رحلتي" : "MY"}</RevealWords>
+              <RevealWords>{language === "ar" ? "في تطوير" : "DEVELOPMENT"}</RevealWords>
+              <RevealWords className="outline">{language === "ar" ? "الويب" : "JOURNEY"}</RevealWords>
             </h2>
           </div>
 
-          <div className="journey-stats" aria-label="Experience statistics">
+          <div className="journey-stats" aria-label={t("Experience statistics")}>
             <div className="journey-stat">
-              <ChaosCounter value={4} active={introVisible} />
-              <span>
-                YEARS
-                <br />
-                BUILDING
-              </span>
+              <ChaosCounter value={5} active={introVisible} />
+              <span>{t("YEARS")}<br />{t("BUILDING")}</span>
             </div>
 
             <div className="journey-stat">
               <ChaosCounter value={15} active={introVisible} />
-              <span>
-                PROJECTS
-                <br />
-                & COUNTING
-              </span>
+              <span>{t("PROJECTS")}<br />{t("& COUNTING")}</span>
             </div>
 
             <div className="journey-stat journey-stat-text">
-              <strong>
-                SOFTWARE
-                <br />
-                ENGINEERING.
-              </strong>
+              <strong>{t("SOFTWARE")}<br />{t("ENGINEERING")}</strong>
             </div>
           </div>
         </div>
 
-        <div className="journey-opening-bottom">
-          <span>SCROLL THROUGH THE YEARS</span>
-          <div className="journey-opening-arrow" aria-hidden="true">
-            ↓
-          </div>
-        </div>
 
-        <div className="journey-opening-ghost" aria-hidden="true">
-          23
-        </div>
+
+
       </header>
 
       {/* =====================================================
@@ -601,13 +592,13 @@ function WorkJourney() {
 
         <aside
           className="journey-progress"
-          aria-label="Journey navigation"
+          aria-label={t("Journey navigation")}
         >
           <span
             ref={progressBarRef}
             className="journey-progress-semantic"
             role="progressbar"
-            aria-label="Journey progress"
+            aria-label={t("Journey progress")}
             aria-valuemin="0"
             aria-valuemax="100"
             aria-valuenow="0"
@@ -631,7 +622,7 @@ function WorkJourney() {
                       progressNodeRefs.current[index] = element;
                     }}
                     type="button"
-                    aria-label={`Go to ${item.year} ${item.label}`}
+                    aria-label={t(`Go to ${item.year} ${item.label}`)}
                     aria-current={active ? "step" : undefined}
                     onClick={() => goToJourneyYear(index)}
                     className={`journey-progress-node ${
@@ -647,11 +638,6 @@ function WorkJourney() {
                     <span className="journey-progress-node-energy" />
                     <span className="journey-progress-node-orbit" />
                     <span className="journey-progress-node-core">
-                      <i />
-                    </span>
-                    <span className="journey-progress-node-copy">
-                      <b>{item.year}</b>
-                      <small>{item.label}</small>
                     </span>
                   </button>
                 );
@@ -668,14 +654,6 @@ function WorkJourney() {
                 <i />
               </span>
 
-              <span className="journey-progress-runner-card">
-                <small>{activeJourney.number}</small>
-                <strong>{activeJourney.year}</strong>
-                <em>{activeJourney.label}</em>
-                <b>
-                  <i ref={progressValueRef}>00</i>%
-                </b>
-              </span>
             </div>
 
             <span className="journey-progress-start-cap" aria-hidden="true" />
@@ -709,50 +687,45 @@ function WorkJourney() {
                   }}
                 >
                   <div className="journey-year-number">
-                    <span>{item.year}</span>
-                    <i>{item.number}</i>
+                    <span>{t(item.year)}</span>
                   </div>
 
                   <div className="journey-year-role">
-                    <span>{item.label}</span>
-                    <div>
-                      <i />
-                      <strong>{item.side}</strong>
-                    </div>
+                    <span>{t(item.label)}</span>
                   </div>
 
                   <div className="journey-year-content">
-                    <span className="journey-year-index">{item.number} / 04</span>
+
 
                     <h3>
                       {item.title.map((line, titleIndex) => (
-                        <RevealWords key={titleIndex}>{line}</RevealWords>
+                        <RevealWords key={titleIndex}>{t(line)}</RevealWords>
                       ))}
                     </h3>
 
-                    <p>{item.text}</p>
+                    <p>{t(item.text)}</p>
 
-                    <div className="journey-skills">
+                    {!item.ghost && <p className="journey-technologies-note">{t("Some of the technologies I currently work with")}</p>}
+                    <div className="journey-skills" lang={item.ghost ? language : "en"} dir={item.ghost && language === "ar" ? "rtl" : "ltr"}>
                       {item.skills.map((skill, skillIndex) => (
                         <span
                           key={skill}
                           style={{ "--skill-delay": `${skillIndex * 0.07}s` }}
                         >
-                          <i>0{skillIndex + 1}</i>
-                          {skill}
+
+                          {item.ghost ? t(skill) : skill}
                         </span>
                       ))}
                     </div>
                   </div>
 
                   <div className="journey-year-ghost" aria-hidden="true">
-                    {item.label}
+                    {t(item.ghost || item.label)}
                   </div>
 
                   <div className="year-energy" aria-hidden="true">
                     <span />
                     <span />
-                    <i />
                   </div>
                 </article>
               );

@@ -5,6 +5,7 @@ import "../styles/Projects.css";
 export default function Projects() {
   return (
     <main className="projects-page">
+      <ProjectGallery />
      
     </main>
   );

@@ -1,3 +1,4 @@
+import { publicT as t, useLanguage } from "../lib/i18n";
 import "../styles/splash.css";
 
 import {
@@ -15,6 +16,7 @@ import {
 } from "react-icons/si";
 
 function Splash() {
+  useLanguage();
   return (
     <section className="splash">
 
@@ -70,43 +72,29 @@ function Splash() {
       {/* MAIN CONTENT */}
       <div className="intro-content">
 
-        <p className="welcome-text">
-          WELCOME TO
-        </p>
+        <p className="welcome-text">{t("WELCOME TO")}</p>
 
         <div className="title-wrapper">
 
           <h1 className="developer-name">
-            <span className="mahmoud">
-              MAHMOUD
-            </span>
+            <span className="mahmoud">{t("MAHMOUD")}</span>
 
-            <span className="ahmed">
-              AHMED
-            </span>
+            <span className="ahmed">{t("AHMED")}</span>
           </h1>
 
-          <div className="portfolio-text">
-            PORTFOLIO
-          </div>
+          <div className="portfolio-text">{t("PORTFOLIO")}</div>
 
         </div>
 
-        <p className="developer-role">
-          FULL-STACK DEVELOPER
-        </p>
+        <p className="developer-role">{t("FULL-STACK DEVELOPER")}</p>
 
       </div>
 
       {/* DETAILS */}
 
-      <div className="bottom-number">
-        01
-      </div>
 
-      <div className="bottom-label">
-        CREATIVE DEVELOPER
-      </div>
+
+      <div className="bottom-label">{t("CREATIVE DEVELOPER")}</div>
 
     </section>
   );

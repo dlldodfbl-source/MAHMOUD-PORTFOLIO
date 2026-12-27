@@ -1,3 +1,4 @@
+import { publicT as t, useLanguage } from "../lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../styles/AIAssistant.css";
@@ -81,6 +82,7 @@ const categories = [
 ];
 
 function AssistantIcon({ name, size = 24, ...props }) {
+  useLanguage();
   const paths = {
     assistant: <><rect x="4" y="7" width="16" height="13" rx="4" /><path d="M12 7V3m-2 0h4M4 12H2m18 0h2M9 16h6" /><circle cx="9" cy="11.5" r=".8" /><circle cx="15" cy="11.5" r=".8" /></>,
     website: <><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18M7 6.5h.01M10 6.5h.01M9 13l-2 2 2 2m6-4 2 2-2 2" /></>,
@@ -104,7 +106,7 @@ function AssistantIcon({ name, size = 24, ...props }) {
     check: <path d="m5 12 4 4L19 6" />,
     contact: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></>,
   };
-  return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{paths[name]}</svg>;
+  return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{t(paths[name])}</svg>;
 }
 
 const STORAGE_KEY = "mahmoud-assistant-chats-v1";
@@ -131,8 +133,9 @@ const introCards = [
   { label: "Navigate", icon: "introNavigate", position: "navigate" },
 ];
 
-function Intro({ onFinish }) {
-  return <div className="aia-intro" lang="en" dir="ltr">
+function Intro() {
+  useLanguage();
+  return <div className="aia-intro" >
     <div className="aia-intro-space" aria-hidden="true">
       <i className="aia-space-ring aia-space-ring-outer" />
       <i className="aia-space-ring aia-space-ring-inner" />
@@ -155,15 +158,14 @@ function Intro({ onFinish }) {
       {introCards.map((card, index) => <div key={card.position}
         className={"aia-intro-card aia-intro-card-" + card.position}
         style={{ "--card-delay": (0.44 + index * 0.12) + "s" }}>
-        <div className="aia-intro-card-glass"><AssistantIcon name={card.icon} size={29}/><span>{card.label}</span></div>
+        <div className="aia-intro-card-glass"><AssistantIcon name={card.icon} size={29}/><span>{t(card.label)}</span></div>
       </div>)}
     </div>
     <div className="aia-intro-copy">
-      <h1>AI Assistant</h1>
-      <p>Your Smart Guide to My Portfolio</p>
+      <h1>{t("AI Assistant")}</h1>
+      <p>{t("Explore my projects and services")}</p>
       <div className="aia-intro-loader" aria-hidden="true"><i/><i/><i/></div>
-      <span className="aia-intro-status" role="status">Getting everything ready...</span>
-      <button type="button" className="aia-intro-skip" onClick={onFinish}>Skip intro</button>
+      <span className="aia-intro-status" role="status">{t("Getting everything ready...")}</span>
     </div>
   </div>;
 }
@@ -183,6 +185,7 @@ const pickerSuggestions = [
 ];
 
 function WelcomeRobot() {
+  useLanguage();
   const ref = useRef(null);
   useEffect(() => {
     const node = ref.current;
@@ -217,12 +220,13 @@ function WelcomeRobot() {
 }
 
 function CategoryPicker({ onSelect, canReturn, onReturn }) {
+  useLanguage();
   return <section className="aia-picker" aria-labelledby="aia-title">
     <div className="aia-picker-sky" aria-hidden="true"><i/><i/><i/></div>
     <WelcomeRobot />
     <div className="aia-welcome-copy">
-      <h1 id="aia-title">مرحبًا بك في <span>المساعد الذكي</span></h1>
-      <p>اسأل عني، مشاريعي، خدماتي، التقنيات التي أستخدمها، أو تنقّل بين صفحات الموقع.</p>
+      <h1 id="aia-title">{t("مرحبًا بك في")}{' '}<span>{t("المساعد الذكي")}</span></h1>
+      <p>{t("اسأل عني، مشاريعي، خدماتي، التقنيات التي أستخدمها، أو تنقّل بين صفحات الموقع.")}</p>
     </div>
     <div className="aia-categories">
       {pickerOrder.map((id, i) => {
@@ -230,44 +234,47 @@ function CategoryPicker({ onSelect, canReturn, onReturn }) {
         return <div className="aia-category-enter" key={id} style={{ "--item-accent": pickerColors[id], "--i": i }}>
           <button type="button" className="aia-category" onClick={() => onSelect(id)}>
             <span className="aia-category-icon"><AssistantIcon name={id === "applications" ? "introProjects" : item.icon} size={30}/></span>
-            <strong>{item.name}</strong><small>{item.subtitle}</small>
+            <strong>{t(item.name)}</strong><small>{t(item.subtitle)}</small>
             <span className="aia-category-edge"><AssistantIcon name="chevron" size={21}/></span>
           </button>
         </div>;
       })}
     </div>
     <div className="aia-quick">
-      <h2>أو جرّب أحد الاقتراحات السريعة</h2>
+      <h2>{t("أو جرّب أحد الاقتراحات السريعة")}</h2>
       <div className="aia-quick-list">
         {pickerSuggestions.map(item => <button key={item.label} type="button" onClick={() => onSelect(item.category, item.question)}>
-          <AssistantIcon name={item.icon} size={20}/><span>{item.label}</span>
+          <AssistantIcon name={item.icon} size={20}/><span>{t(item.label)}</span>
         </button>)}
       </div>
     </div>
-    {canReturn && <button className="aia-return" onClick={onReturn}>رجوع للمحادثة الحالية</button>}
-    <p className="aia-disclaimer">مساعد بأسئلة وإجابات معدّة مسبقًا.</p>
+    {canReturn && <button className="aia-return" onClick={onReturn}>{t("رجوع للمحادثة الحالية")}</button>}
+    <p className="aia-disclaimer">{t("مساعد بأسئلة وإجابات معدّة مسبقًا.")}</p>
   </section>;
 }
 
 function ActionLink({ action }) {
-  if (action === "projects") return <Link className="aia-answer-link" to="/#projects"><AssistantIcon name="website" size={17}/>شوف المشاريع</Link>;
-  if (action === "services") return <Link className="aia-answer-link" to="/#services"><AssistantIcon name="application" size={17}/>شوف الخدمات</Link>;
-  if (action === "about") return <Link className="aia-answer-link" to="/#about"><AssistantIcon name="introCode" size={17}/>اعرف أكتر عني</Link>;
-  if (action === "contact") return <Link className="aia-answer-link" to="/contact"><AssistantIcon name="contact" size={17}/>تواصل معايا</Link>;
+  useLanguage();
+  if (action === "projects") return <Link className="aia-answer-link" to="/#projects"><AssistantIcon name="website" size={17}/>{t("شوف المشاريع")}</Link>;
+  if (action === "services") return <Link className="aia-answer-link" to="/#services"><AssistantIcon name="application" size={17}/>{t("شوف الخدمات")}</Link>;
+  if (action === "about") return <Link className="aia-answer-link" to="/#about"><AssistantIcon name="introCode" size={17}/>{t("اعرف أكتر عني")}</Link>;
+  if (action === "contact") return <Link className="aia-answer-link" to="/contact"><AssistantIcon name="contact" size={17}/>{t("تواصل معايا")}</Link>;
   return null;
 }
 
 function QuestionList({ category, onAsk, disabled }) {
+  useLanguage();
   return <div id="aia-questions" className="aia-questions">
     {category.questions.map((question, i) => <button key={question.q} type="button" className="aia-question" disabled={disabled} onClick={() => onAsk(i)}>
       <span className="aia-question-symbol"><AssistantIcon name="other" size={18}/></span>
-      <span>{question.q}</span>
+      <span>{t(question.q)}</span>
       <span className="aia-question-chevron"><AssistantIcon name="chevron" size={17}/></span>
     </button>)}
   </div>;
 }
 
 export default function AIAssistant() {
+  useLanguage();
   const [chats, setChats] = useState(readChats);
   const [intro, setIntro] = useState(() => typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [activeId, setActiveId] = useState(null);
@@ -364,46 +371,46 @@ export default function AIAssistant() {
     setPending(null); setChanging(true); setPicker(true); setSidebar(false);
   }
 
-  return <main id="ai" className={"aia-page" + (intro ? " aia-intro-page" : picker ? " aia-landing" : " aia-chat-page")} lang="ar" dir="rtl" style={{ "--aia-accent": category?.color || "#b4d5dc" }}>
-    {intro ? <Intro onFinish={() => setIntro(false)}/> : <div className="aia-shell">
+  return <main id="ai" className={"aia-page" + (intro ? " aia-intro-page" : picker ? " aia-landing" : " aia-chat-page")}  style={{ "--aia-accent": category?.color || "#b4d5dc" }}>
+    {intro ? <Intro/> : <div className="aia-shell">
       <header className="aia-top">
-        <div className="aia-top-brand"><span className="aia-brand"><AssistantIcon name="assistant" size={25}/></span><div><strong>المساعد الشخصي</strong><small>MAHMOUD · ASSISTANT</small></div></div>
-        <button ref={menuRef} className="aia-menu" onClick={() => setSidebar(value => !value)} aria-expanded={sidebar} aria-controls="aia-sidebar" aria-label="فتح سجل المحادثات" title="سجل المحادثات"><AssistantIcon name="menu" size={21}/></button>
+        <div className="aia-top-brand"><span className="aia-brand"><AssistantIcon name="assistant" size={25}/></span><div><strong>{t("المساعد الشخصي")}</strong><small>{t("MAHMOUD · ASSISTANT")}</small></div></div>
+        <button ref={menuRef} className="aia-menu" onClick={() => setSidebar(value => !value)} aria-expanded={sidebar} aria-controls="aia-sidebar" aria-label={t("فتح سجل المحادثات")} title={t("سجل المحادثات")}><AssistantIcon name="menu" size={21}/></button>
       </header>
       <div className="aia-layout">
-        {sidebar && <button className="aia-scrim" aria-label="إغلاق المحادثات" onClick={() => setSidebar(false)}/>}
+        {sidebar && <button className="aia-scrim" aria-label={t("إغلاق المحادثات")} onClick={() => setSidebar(false)}/>}
         <aside id="aia-sidebar" className={"aia-sidebar" + (sidebar ? " aia-sidebar-open" : "")}>
-          <div className="aia-side-top"><h2>المحادثات</h2><button className="aia-icon-button aia-mobile-close" aria-label="إغلاق القائمة" onClick={() => setSidebar(false)}><AssistantIcon name="close" size={20}/></button></div>
-          <button className="aia-new-chat" onClick={newChat}><AssistantIcon name="newChat" size={20}/>محادثة جديدة</button>
-          {chat && !picker && <button className="aia-side-option" onClick={changeCategory}><AssistantIcon name="switch" size={18}/>تغيير قسم الأسئلة</button>}
-          <div className="aia-history-heading"><AssistantIcon name="history" size={17}/>سجل المحادثات</div>
+          <div className="aia-side-top"><h2>{t("المحادثات")}</h2><button className="aia-icon-button aia-mobile-close" aria-label={t("إغلاق القائمة")} onClick={() => setSidebar(false)}><AssistantIcon name="close" size={20}/></button></div>
+          <button className="aia-new-chat" onClick={newChat}><AssistantIcon name="newChat" size={20}/>{t("محادثة جديدة")}</button>
+          {chat && !picker && <button className="aia-side-option" onClick={changeCategory}><AssistantIcon name="switch" size={18}/>{t("تغيير قسم الأسئلة")}</button>}
+          <div className="aia-history-heading"><AssistantIcon name="history" size={17}/>{t("سجل المحادثات")}</div>
           <div className="aia-history">
-            {chats.length === 0 && <p className="aia-history-empty">مفيش محادثات لسه.</p>}
+            {chats.length === 0 && <p className="aia-history-empty">{t("مفيش محادثات لسه.")}</p>}
             {chats.map(item => {
               const first = item.turns[0];
               const title = first ? getCategory(first.category).questions[first.index].q : getCategory(item.category).name;
               return <div className={"aia-history-row" + (item.id === activeId ? " aia-history-active" : "")} key={item.id}>
-                <button className="aia-history-chat" title={title} onClick={() => openChat(item.id)} aria-current={item.id === activeId ? "true" : undefined}>
-                  <AssistantIcon name="other" size={17}/><span>{title}</span>
+                <button className="aia-history-chat" title={t(title)} onClick={() => openChat(item.id)} aria-current={item.id === activeId ? "true" : undefined}>
+                  <AssistantIcon name="other" size={17}/><span>{t(title)}</span>
                 </button>
-                <button className="aia-delete" aria-label={"حذف محادثة " + title} onClick={() => setDeleteId(item.id)}><AssistantIcon name="trash" size={16}/></button>
+                <button className="aia-delete" aria-label={t("حذف المحادثة") + ': ' + t(title)} onClick={() => setDeleteId(item.id)}><AssistantIcon name="trash" size={16}/></button>
               </div>;
             })}
           </div>
-          <div className="aia-side-bottom"><Link to="/contact"><AssistantIcon name="contact" size={18}/>تواصل مع محمود</Link><small>{storageFailed ? "تعذر حفظ السجل على الجهاز." : "السجل محفوظ على جهازك فقط."}</small></div>
+          <div className="aia-side-bottom"><Link to="/contact"><AssistantIcon name="contact" size={18}/>{t("تواصل مع محمود")}</Link><small>{t(storageFailed ? "تعذر حفظ السجل على الجهاز." : "السجل محفوظ على جهازك فقط.")}</small></div>
         </aside>
         <div className="aia-main">
           {picker || !category ? <CategoryPicker onSelect={selectCategory} canReturn={Boolean(chat)} onReturn={() => { setPicker(false); setChanging(false); }}/> :
-            <section className="aia-chat" key={chat.id} aria-label="المحادثة">
+            <section className="aia-chat" key={chat.id} aria-label={t("المحادثة")}>
               <header className="aia-chat-header">
-                <div className="aia-chat-heading"><span className="aia-category-icon" style={{ "--item-accent": category.color }}><AssistantIcon name={category.icon} size={24}/></span><div><h1>{category.name}</h1></div></div>
-                <button className="aia-change" onClick={changeCategory}><AssistantIcon name="switch" size={18}/><span>تغيير القسم</span></button>
+                <div className="aia-chat-heading"><span className="aia-category-icon" style={{ "--item-accent": category.color }}><AssistantIcon name={category.icon} size={24}/></span><div><h1>{t(category.name)}</h1></div></div>
+                <button className="aia-change" onClick={changeCategory}><AssistantIcon name="switch" size={18}/><span>{t("تغيير القسم")}</span></button>
               </header>
               <div className="aia-thread" ref={threadRef} role="log" aria-live="polite" aria-relevant="additions">
                 {chat.turns.length === 0 && <div className="aia-question-welcome">
                   <div className="aia-question-welcome-icon" aria-hidden="true"><AssistantIcon name="assistant" size={40}/></div>
-                  <h2>إيه اللي تحب تعرفه؟</h2>
-                  <p>اختار سؤالك من القائمة، وهتلاقي الإجابة في المحادثة.</p>
+                  <h2>{t("إيه اللي تحب تعرفه؟")}</h2>
+                  <p>{t("اختار سؤالك من القائمة، وهتلاقي الإجابة في المحادثة.")}</p>
                   <QuestionList category={category} onAsk={ask} disabled={typing}/>
                 </div>}
 
@@ -411,26 +418,26 @@ export default function AIAssistant() {
                   const question = getCategory(turn.category).questions[turn.index];
                   const waiting = typing && pending.turnId === turn.id;
                   return <div className="aia-turn" key={turn.id}>
-                    <div className="aia-message aia-user-message"><span className="aia-avatar"><AssistantIcon name="user" size={19}/></span><div className="aia-user-bubble">{question.q}</div></div>
-                    <div className="aia-message aia-assistant-message"><span className="aia-avatar"><AssistantIcon name="assistant" size={22}/></span><div className="aia-message-body"><strong>المساعد</strong>
-                      {waiting ? <span className="aia-typing" aria-label="جاري تجهيز الإجابة"><i/><i/><i/></span> : <div className="aia-response"><p>{question.a}</p><ActionLink action={question.action}/></div>}
+                    <div className="aia-message aia-user-message"><span className="aia-avatar"><AssistantIcon name="user" size={19}/></span><div className="aia-user-bubble">{t(question.q)}</div></div>
+                    <div className="aia-message aia-assistant-message"><span className="aia-avatar"><AssistantIcon name="assistant" size={22}/></span><div className="aia-message-body"><strong>{t("المساعد")}</strong>
+                      {waiting ? <span className="aia-typing" aria-label={t("جاري تجهيز الإجابة")}><i/><i/><i/></span> : <div className="aia-response"><p>{t(question.a)}</p><ActionLink action={question.action}/></div>}
                     </div></div>
                   </div>;
                 })}
               </div>
               <div className="aia-composer">
                 {chat.turns.length > 0 && <>
-                  <button type="button" className="aia-question-toggle" onClick={() => setQuestionsOpen(value => !value)} aria-expanded={questionsOpen} aria-controls={questionsOpen ? "aia-questions" : undefined}><span><AssistantIcon name="other" size={20}/>اختار سؤال تاني</span><span className="aia-toggle-icon"><AssistantIcon name={questionsOpen ? "minus" : "plus"} size={20}/></span></button>
+                  <button type="button" className="aia-question-toggle" onClick={() => setQuestionsOpen(value => !value)} aria-expanded={questionsOpen} aria-controls={questionsOpen ? "aia-questions" : undefined}><span><AssistantIcon name="other" size={20}/>{t("اختار سؤال تاني")}</span><span className="aia-toggle-icon"><AssistantIcon name={questionsOpen ? "minus" : "plus"} size={20}/></span></button>
                   {questionsOpen && <QuestionList category={category} onAsk={ask} disabled={typing}/>}
                 </>}
-                <p className="aia-disclaimer">مساعد بأسئلة وإجابات مُعدّة مسبقًا.</p>
+                <p className="aia-disclaimer">{t("مساعد بأسئلة وإجابات مُعدّة مسبقًا.")}</p>
               </div>
             </section>}
         </div>
       </div>
       <dialog ref={dialogRef} className="aia-dialog" onClose={() => setDeleteId(null)} onCancel={() => setDeleteId(null)}>
-        <h2>حذف المحادثة؟</h2><p>هيتم حذف المحادثة من السجل على الجهاز، ومش هتقدر تسترجعها.</p>
-        <div><button onClick={() => dialogRef.current?.close()}>إلغاء</button><button className="aia-danger" onClick={removeChat}>حذف المحادثة</button></div>
+        <h2>{t("حذف المحادثة؟")}</h2><p>{t("هيتم حذف المحادثة من السجل على الجهاز، ومش هتقدر تسترجعها.")}</p>
+        <div><button onClick={() => dialogRef.current?.close()}>{t("إلغاء")}</button><button className="aia-danger" onClick={removeChat}>{t("حذف المحادثة")}</button></div>
       </dialog>
     </div>}
   </main>;
