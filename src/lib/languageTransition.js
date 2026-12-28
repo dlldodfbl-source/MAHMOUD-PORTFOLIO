@@ -1,73 +1,76 @@
-
 import { flushSync } from 'react-dom';
 import { getLanguage, setLanguage } from './i18n';
 
 let transitioning = false;
 
-// Mobile & Tablet — Language screen only.
-async function fadeLanguage(next) {
-  const root = document.documentElement;
-  const reduced = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches;
+async function fadeLanguage(nextLanguage, button) {
+  if (
+    window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+  ) {
+    setLanguage(nextLanguage);
+    return;
+  }
+
+  const rect = (
+    button?.querySelector('svg') || button
+  )?.getBoundingClientRect();
+
+  const x = rect
+    ? rect.left + rect.width / 2
+    : window.innerWidth / 2;
+
+  const y = rect
+    ? rect.top + rect.height / 2
+    : window.innerHeight / 2;
 
   const scrollX = window.scrollX;
   const scrollY = window.scrollY;
+  const root = document.documentElement;
 
   const portal = document.createElement('div');
-  portal.className = 'language-portal language-portal-mobile';
+
+  portal.className = 'language-portal-mobile';
   portal.setAttribute('aria-hidden', 'true');
 
+  portal.style.setProperty('--portal-x', `${x}px`);
+  portal.style.setProperty('--portal-y', `${y}px`);
+
   const character = document.createElement('span');
-  character.className = 'language-portal-character';
-  character.textContent = next === 'ar' ? 'ع' : 'A';
-  character.lang = next;
 
-  portal.append(character);
+  character.className = 'language-mobile-character';
+  character.textContent = nextLanguage === 'ar' ? 'ع' : 'A';
+  character.lang = nextLanguage;
 
-  const animations = [];
+  portal.appendChild(character);
 
-  const play = async (frames, duration) => {
-    const animation = portal.animate(frames, {
-      duration,
-      easing: 'ease-in-out',
-      fill: 'forwards',
-    });
+  const wait = ms =>
+    new Promise(resolve => setTimeout(resolve, ms));
 
-    animations.push(animation);
-    await animation.finished;
-  };
-
-  const blockScroll = event => {
-    if (event.cancelable) event.preventDefault();
-  };
-
-  try {
-    if (reduced) {
-      flushSync(() => setLanguage(next));
-      return;
-    }
-
-    root.dataset.languageTransition = 'covering';
-
-    window.addEventListener('touchmove', blockScroll, {
-      passive: false,
-    });
-
-    window.addEventListener('wheel', blockScroll, {
-      passive: false,
-    });
-
-    document.body.append(portal);
-
-    // Show the language screen.
-    await play(
-      [{ opacity: 0 }, { opacity: 1 }],
-      220
+  const nextFrame = () =>
+    new Promise(resolve =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(resolve)
+      )
     );
 
-    // Change language while the screen is fully covered.
-    flushSync(() => setLanguage(next));
+  try {
+    root.dataset.languageTransition = 'covering';
+
+    document.body.appendChild(portal);
+
+    await nextFrame();
+
+    portal.classList.add('is-opening');
+
+    await wait(550);
+
+    portal.classList.add('is-character-visible');
+
+    await wait(450);
+
+    flushSync(() => setLanguage(nextLanguage));
 
     window.scrollTo({
       left: scrollX,
@@ -75,32 +78,21 @@ async function fadeLanguage(next) {
       behavior: 'instant',
     });
 
-    // Allow the translated layout to render behind the cover.
-    await new Promise(resolve => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(resolve);
-      });
-    });
+    await nextFrame();
+    await wait(150);
 
-    // Hide the language screen.
-    await play(
-      [{ opacity: 1 }, { opacity: 0 }],
-      280
-    );
+    portal.classList.add('is-closing');
 
+    await wait(450);
   } finally {
-    animations.forEach(animation => animation.cancel());
-
     portal.remove();
 
     delete root.dataset.languageTransition;
-
-    window.removeEventListener('touchmove', blockScroll);
-    window.removeEventListener('wheel', blockScroll);
   }
 }
 
 // Desktop — Preserve original cinematic flip animation.
+
 export async function transitionLanguage(next, button) {
   if (transitioning || next === getLanguage()) return;
 
@@ -112,7 +104,7 @@ export async function transitionLanguage(next, button) {
 
   if (touchDevice) {
     try {
-      await fadeLanguage(next);
+      await fadeLanguage(next, button);
     } finally {
       transitioning = false;
     }
@@ -124,15 +116,26 @@ export async function transitionLanguage(next, button) {
   const root = document.documentElement;
 
   const content = document.querySelector('.portfolio-content');
-  const viewport = content?.querySelector('.portfolio-flip-viewport');
-  const page = viewport?.querySelector('.portfolio-flip-page');
-  const pageDocument = page?.querySelector('.portfolio-flip-document');
+
+  const viewport = content?.querySelector(
+    '.portfolio-flip-viewport'
+  );
+
+  const page = viewport?.querySelector(
+    '.portfolio-flip-page'
+  );
+
+  const pageDocument = page?.querySelector(
+    '.portfolio-flip-document'
+  );
 
   const reduced = window.matchMedia(
     '(prefers-reduced-motion: reduce)'
   ).matches;
 
-  const mobile = window.matchMedia('(max-width: 650px)').matches;
+  const mobile = window.matchMedia(
+    '(max-width: 650px)'
+  ).matches;
 
   const scrollX = window.scrollX;
   const scrollY = window.scrollY;
@@ -150,10 +153,12 @@ export async function transitionLanguage(next, button) {
   ) + 4;
 
   const portal = document.createElement('div');
+
   portal.className = 'language-portal';
   portal.setAttribute('aria-hidden', 'true');
 
   const circle = document.createElement('div');
+
   circle.className = 'language-portal-circle';
 
   Object.assign(circle.style, {
@@ -164,6 +169,7 @@ export async function transitionLanguage(next, button) {
   });
 
   const character = document.createElement('span');
+
   character.className = 'language-portal-character';
   character.textContent = next === 'ar' ? 'ع' : 'A';
   character.lang = next;
@@ -171,6 +177,7 @@ export async function transitionLanguage(next, button) {
   portal.append(circle, character);
 
   const direction = next === 'ar' ? 1 : -1;
+
   const animations = [];
   const restore = [];
 
@@ -178,7 +185,9 @@ export async function transitionLanguage(next, button) {
     if (!element) return;
 
     const old = element.style.getPropertyValue(property);
-    const priority = element.style.getPropertyPriority(property);
+
+    const priority =
+      element.style.getPropertyPriority(property);
 
     restore.push(() =>
       old
@@ -189,7 +198,12 @@ export async function transitionLanguage(next, button) {
     element.style.setProperty(property, value);
   };
 
-  const play = (element, frames, duration, options = {}) => {
+  const play = (
+    element,
+    frames,
+    duration,
+    options = {}
+  ) => {
     if (!element) return Promise.resolve();
 
     const animation = element.animate(frames, {
@@ -281,8 +295,14 @@ export async function transitionLanguage(next, button) {
       play(
         character,
         [
-          { opacity: 0, transform: 'scale(.78)' },
-          { opacity: 1, transform: 'scale(1)' },
+          {
+            opacity: 0,
+            transform: 'scale(.78)',
+          },
+          {
+            opacity: 1,
+            transform: 'scale(1)',
+          },
         ],
         250,
         { delay: 130 }
@@ -353,7 +373,9 @@ export async function transitionLanguage(next, button) {
         page,
         [turned(1), flat],
         incomingDuration,
-        { easing: 'cubic-bezier(.25,.45,.2,1)' }
+        {
+          easing: 'cubic-bezier(.25,.45,.2,1)',
+        }
       ),
 
       play(
@@ -363,22 +385,32 @@ export async function transitionLanguage(next, button) {
           { transform: 'scale(0)' },
         ],
         incomingDuration * .82,
-        { delay: incomingDuration * .04 }
+        {
+          delay: incomingDuration * .04,
+        }
       ),
 
       play(
         character,
         [
-          { opacity: 1, transform: 'scale(1.035)' },
-          { opacity: 0, transform: 'scale(1.12)' },
+          {
+            opacity: 1,
+            transform: 'scale(1.035)',
+          },
+          {
+            opacity: 0,
+            transform: 'scale(1.12)',
+          },
         ],
         incomingDuration * .52,
-        { delay: incomingDuration * .04 }
+        {
+          delay: incomingDuration * .04,
+        }
       ),
     ]);
-
   } finally {
     animations.forEach(animation => animation.cancel());
+
     restore.reverse().forEach(reset => reset());
 
     portal.remove();
