@@ -180,14 +180,16 @@ export default function ProjectGallery() {
   function onPointerDown(event) {
     pointerType.current = event.pointerType;
     suppressClick.current = false;
-    if (event.pointerType === "mouse") return;
-    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    if (event.pointerType === "mouse") { gesture.current = null; return; }
+    if (!event.isPrimary) { gesture.current = null; suppressClick.current = true; return; }
+    const link = event.target.closest("a[data-pg-project]");
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, url: link?.href };
   }
 
   function onPointerMove(event) {
     const start = gesture.current;
     if (!start || start.id !== event.pointerId) return;
-    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) start.moved = true;
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 14) start.moved = true;
   }
 
   function onPointerCancel() {
@@ -202,7 +204,14 @@ export default function ProjectGallery() {
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     // A short drag, vertical scroll, or drag back to its origin is not a tap.
-    if (start.moved || Math.hypot(dx, dy) > 10) suppressClick.current = true;
+    const moved = start.moved || Math.hypot(dx, dy) > 14;
+    if (!moved && start.url) {
+      // Navigate directly on touch release, without relying on a synthetic click or popup.
+      suppressClick.current = true;
+      window.location.assign(start.url);
+      return;
+    }
+    if (moved) suppressClick.current = true;
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
     suppressClick.current = true;
     select(active + (dx < 0 ? 1 : -1));
@@ -252,6 +261,12 @@ export default function ProjectGallery() {
                     // initiating pointer is authoritative for this gesture.
                     const input = pointerType.current || event.nativeEvent.pointerType;
                     const touch = input === "touch" || input === "pen";
+                    if (touch && event.detail !== 0) {
+                      event.preventDefault();
+                      pointerType.current = null;
+                      window.location.assign(project.url);
+                      return;
+                    }
                     if (slot !== 0 && !touch && event.detail !== 0) {
                       event.preventDefault();
                       select(index);
@@ -267,18 +282,6 @@ export default function ProjectGallery() {
                 </a>
               );
             })}
-          </div>
-
-          <div className="pg-visit-wrap">
-            <a key={current.id} className="pg-visit" href={current.url}
-              target="_blank" rel="noopener noreferrer" dir={language === "ar" ? "rtl" : "ltr"}
-              aria-label={t(`Visit ${current.name} website (opens in a new tab)`)}>
-              <span>{language === "ar" ? "زيارة الموقع" : "Visit Website"}</span>
-              <svg className="pg-visit-chevrons" viewBox="0 0 28 16" aria-hidden="true" focusable="false">
-                <path d="m3 3 5 5-5 5" />
-                <path d="m15 3 5 5-5 5" />
-              </svg>
-            </a>
           </div>
 
           <nav className="pg-project-picker" aria-label={t("Choose a project")}>
