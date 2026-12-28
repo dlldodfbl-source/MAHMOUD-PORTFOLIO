@@ -269,6 +269,18 @@ export default function ProjectGallery() {
             })}
           </div>
 
+          <div className="pg-visit-wrap">
+            <a key={current.id} className="pg-visit" href={current.url}
+              target="_blank" rel="noopener noreferrer" dir={language === "ar" ? "rtl" : "ltr"}
+              aria-label={t(`Visit ${current.name} website (opens in a new tab)`)}>
+              <span>{language === "ar" ? "زيارة الموقع" : "Visit Website"}</span>
+              <svg className="pg-visit-chevrons" viewBox="0 0 28 16" aria-hidden="true" focusable="false">
+                <path d="m3 3 5 5-5 5" />
+                <path d="m15 3 5 5-5 5" />
+              </svg>
+            </a>
+          </div>
+
           <nav className="pg-project-picker" aria-label={t("Choose a project")}>
             {projects.map((project, index) => (
               <button type="button" key={project.id}
