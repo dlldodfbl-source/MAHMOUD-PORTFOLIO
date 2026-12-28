@@ -179,8 +179,19 @@ export default function ProjectGallery() {
   function onPointerDown(event) {
     pointerType.current = event.pointerType;
     suppressClick.current = 0;
-    if (event.pointerType !== "touch") return;
-    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    if (event.pointerType === "mouse") return;
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+  }
+
+  function onPointerMove(event) {
+    const start = gesture.current;
+    if (!start || start.id !== event.pointerId) return;
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) start.moved = true;
+  }
+
+  function onPointerCancel() {
+    gesture.current = null;
+    suppressClick.current = performance.now() + 350;
   }
 
   function onPointerUp(event) {
@@ -189,6 +200,8 @@ export default function ProjectGallery() {
     if (!start || start.id !== event.pointerId) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
+    // A short drag, vertical scroll, or drag back to its origin is not a tap.
+    if (start.moved || Math.hypot(dx, dy) > 10) suppressClick.current = performance.now() + 350;
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
     suppressClick.current = performance.now() + 350;
     select(active + (dx < 0 ? 1 : -1));
@@ -213,8 +226,8 @@ export default function ProjectGallery() {
         </header>
 
         <div ref={galleryRef} className="pg-gallery" onKeyDown={onKeyDown}>
-          <div className="pg-stage" ref={stageRef} onPointerDown={onPointerDown} onPointerUp={onPointerUp}
-            onPointerCancel={() => { gesture.current = null; }}>
+          <div className="pg-stage" ref={stageRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp} onPointerCancel={onPointerCancel}>
             {projects.map((project, index) => {
               const slot = slotFor(index, active);
               return (
@@ -234,7 +247,9 @@ export default function ProjectGallery() {
                       event.preventDefault();
                       return;
                     }
-                    if (slot !== 0 && pointerType.current !== "touch" && event.detail !== 0) {
+                    const touch = (event.nativeEvent.pointerType || pointerType.current) === "touch"
+                      || (event.nativeEvent.pointerType || pointerType.current) === "pen";
+                    if (slot !== 0 && !touch && event.detail !== 0) {
                       event.preventDefault();
                       select(index);
                     }

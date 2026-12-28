@@ -127,10 +127,13 @@
   box-shadow:0 30px 70px #0009,0 0 0 1px #ffffff18;
 }
 .project-gallery .pg-cover-active .pg-cover-art::after,
-.project-gallery .pg-cover:hover .pg-cover-art::after,
 .project-gallery .pg-cover:focus-visible .pg-cover-art::after { opacity:0; }
-.project-gallery .pg-cover:hover .pg-cover-surface,
 .project-gallery .pg-cover:focus-visible .pg-cover-surface { border-color:#b1b1b8; }
+/* Touch browsers must activate the native link, not reveal a hover state first. */
+@media (hover:hover) and (pointer:fine) {
+  .project-gallery .pg-cover:hover .pg-cover-art::after { opacity:0; }
+  .project-gallery .pg-cover:hover .pg-cover-surface { border-color:#b1b1b8; }
+}
 /* No hover scaling: text in the real screenshots stays crisp. */
 
 /* Independent, one-shot card entrances: depth, lift and a clean settle.

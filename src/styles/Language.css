@@ -1,5 +1,6 @@
 /* Compact language controls share the existing floating bar's materials. */
 .language-portal { position:fixed; inset:0; z-index:2147483647; overflow:clip; pointer-events:auto; direction:ltr; }
+.language-portal-fade { background:#101b20; opacity:0; will-change:opacity; }
 .language-portal-circle { position:absolute; border-radius:50%; background:radial-gradient(circle at center,#243b40,#101b20 70%); will-change:transform; box-shadow:0 0 42px #b4d6dc33; }
 .language-portal-character { position:absolute; inset:0; display:grid; place-items:center; margin:0; padding:.2em; color:#d5e7e9; font:500 clamp(112px,20vmin,240px)/1.4 Tahoma,Arial,sans-serif; text-shadow:0 8px 50px #b4d6dc33; pointer-events:none; }
 html[data-language-transition] { overflow-anchor:none; }

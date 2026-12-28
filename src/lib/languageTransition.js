@@ -3,10 +3,64 @@ import { getLanguage, setLanguage } from './i18n';
 
 let transitioning = false;
 
+// Keep the live page in normal flow on touch devices: only composite opacity.
+async function fadeLanguage(next) {
+  const started = performance.now();
+  const root = document.documentElement;
+  const scrollX = window.scrollX, scrollY = window.scrollY;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const portal = document.createElement('div');
+  portal.className = 'language-portal language-portal-fade';
+  portal.setAttribute('aria-hidden', 'true');
+  const animations = [];
+  const blockScroll = event => {
+    if (event.type !== 'keydown' || ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) event.preventDefault();
+  };
+  const fade = async (from, to, duration) => {
+    const animation = portal.animate([{ opacity: from }, { opacity: to }], {
+      duration, easing: 'ease-in-out', fill: 'forwards',
+    });
+    animations.push(animation);
+    await animation.finished;
+  };
+  try {
+    root.dataset.languageTransition = 'covering';
+    window.addEventListener('wheel', blockScroll, { passive: false });
+    window.addEventListener('touchmove', blockScroll, { passive: false });
+    window.addEventListener('keydown', blockScroll);
+    if (!reduced) {
+      document.body.append(portal);
+      await fade(0, 1, 120);
+    }
+    // React text and LanguageDocument's layout effect update lang/dir together,
+    // once, behind the opaque cover. No fixed page or secondary flip animation.
+    flushSync(() => setLanguage(next));
+    window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+    root.dataset.languageTransition = 'incoming';
+    // Include the translation/layout commit in the ~360ms budget, retaining a
+    // visible fade out even on slower devices instead of adding a second delay.
+    if (!reduced) await fade(1, 0, Math.max(80, 360 - (performance.now() - started)));
+  } finally {
+    animations.forEach(animation => animation.cancel());
+    portal.remove();
+    window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+    delete root.dataset.languageTransition;
+    window.removeEventListener('wheel', blockScroll);
+    window.removeEventListener('touchmove', blockScroll);
+    window.removeEventListener('keydown', blockScroll);
+  }
+}
+
 // Animate the live React tree inside a fixed viewport; retain all route state.
 export async function transitionLanguage(next, button) {
   if (transitioning || next === getLanguage()) return;
   transitioning = true;
+  // Reuse the gallery/tablet breakpoint and the site's hover/touch detection.
+  if (window.matchMedia('(max-width: 850px), (hover: none), (pointer: coarse)').matches) {
+    try { await fadeLanguage(next); }
+    finally { transitioning = false; }
+    return;
+  }
   const started = performance.now();
   const root = document.documentElement;
   const content = document.querySelector('.portfolio-content');
