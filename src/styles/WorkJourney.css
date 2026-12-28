@@ -1721,3 +1721,16 @@
   }
 }
 
+
+/* Journey runner rendering stability */
+.journey-progress-runner { will-change: transform; }
+@media (max-width: 1024px), (hover: none), (pointer: coarse) {
+  .journey-progress-axis-fill, .journey-progress-runner {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .journey-progress-runner { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-progress-runner, .journey-progress-axis-fill { will-change: auto; }
+}

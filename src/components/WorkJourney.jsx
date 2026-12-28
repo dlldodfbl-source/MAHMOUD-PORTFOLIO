@@ -263,259 +263,115 @@ function WorkJourney() {
     };
   }, []);
 
-  /* =========================================================
-     JOURNEY RAIL ENGINE
-
-     MOBILE-SAFE:
-     - no sticky viewport box
-     - rail spans the REAL 2023 -> 2027 document distance
-     - nodes are measured from actual document coordinates
-     - visualViewport keeps iPhone/Safari browser chrome from
-       throwing the runner out of sync
-  ========================================================= */
-
+  /* Journey rail: measure live viewport geometry, never cached document Y. */
   useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
+    const fill = track?.querySelector('.journey-progress-axis-fill');
+    const runner = track?.querySelector('.journey-progress-runner');
+    if (!track || !fill || !runner) return;
 
+    const root = document.documentElement;
+    const viewport = window.visualViewport;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const motion = progressMotionRef.current;
-    const fill = track.querySelector('.journey-progress-axis-fill');
-    const runner = track.querySelector('.journey-progress-runner');
-    let lastValue = -1;
+    let frame = null;
+    let disposed = false;
+    let forceSync = true;
+    let lastStart = NaN;
+    let lastLength = NaN;
     let lastPercent = -1;
-    let targetDirty = false;
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const clamp = value => Math.max(0, Math.min(1, value));
 
-    const clamp = (value) => Math.max(0, Math.min(1, value));
+    function schedule() {
+      if (!disposed && frame === null) frame = requestAnimationFrame(update);
+    }
 
-    let geometryRaf = null;
-    let cancelled = false;
-    let viewportHeight = window.visualViewport?.height || window.innerHeight;
-    let viewportOffset = window.visualViewport?.offsetTop || 0;
+    function sync() {
+      forceSync = true;
+      schedule();
+    }
 
-    const geometry = {
-      startDocumentY: 0,
-      endDocumentY: 1,
-      length: 1,
-    };
-
-    const getScrollY = () =>
-      window.scrollY || window.pageYOffset || 0;
-
-    const getViewportDocumentAnchor = () => {
-      return (
-        getScrollY() +
-        viewportOffset +
-        viewportHeight * 0.48
-      );
-    };
-
-    const measureRail = () => {
-      const rows = rowRefs.current.filter(Boolean);
-      if (!rows.length) return;
-
-      const firstRow = rows[0];
-      const lastRow = rows[rows.length - 1];
-
-      const scrollY = getScrollY();
-      const trackRect = track.getBoundingClientRect();
-      const firstRect = firstRow.getBoundingClientRect();
-      const lastRect = lastRow.getBoundingClientRect();
-
-      const trackDocumentTop = trackRect.top + scrollY;
-
-      const firstDocumentCenter =
-        firstRect.top + scrollY + firstRect.height / 2;
-
-      const lastDocumentCenter =
-        lastRect.top + scrollY + lastRect.height / 2;
-
-      const start = firstDocumentCenter - trackDocumentTop;
-      const end = lastDocumentCenter - trackDocumentTop;
-      const length = Math.max(1, end - start);
-      const rowCenters = rowRefs.current.map(row => {
-        const rect = row?.getBoundingClientRect();
-        return rect ? rect.top + scrollY + rect.height / 2 : null;
-      });
-
-      geometry.startDocumentY = firstDocumentCenter;
-      geometry.endDocumentY = lastDocumentCenter;
-      geometry.length = Math.max(1, lastDocumentCenter - firstDocumentCenter);
-
-      track.style.setProperty("--journey-rail-start", `${start}px`);
-      track.style.setProperty("--journey-rail-length", `${length}px`);
-
-      rowRefs.current.forEach((row, index) => {
-        const node = progressNodeRefs.current[index];
-        if (!row || !node) return;
-
-        const rowDocumentCenter = rowCenters[index];
-
-        const position = clamp(
-          (rowDocumentCenter - geometry.startDocumentY) / geometry.length
-        );
-
-        node.style.setProperty(
-          "--node-position",
-          `${position * 100}%`
-        );
-      });
-      lastValue = -1;
-      paint(motion.current);
-    };
-
-    const requestMeasureRail = () => {
-      if (geometryRaf !== null) return;
-
-      geometryRaf = requestAnimationFrame(() => {
-        geometryRaf = null;
-        measureRail();
-      });
-    };
-
-    const getTargetProgress = () => {
-      if (geometry.length <= 1) return 0;
-
-      const viewportDocumentY = getViewportDocumentAnchor();
-
-      return clamp(
-        (viewportDocumentY - geometry.startDocumentY) / geometry.length
-      );
-    };
-
-    const paint = (value) => {
-      const safeValue = clamp(value);
-
-      if (safeValue !== lastValue) {
-        // Scope animation state to the two moving elements, not every child
-        // in the timeline. Pixel translation preserves the rail's exact path.
-        fill.style.transform = `translateX(-50%) scaleY(${safeValue.toFixed(5)})`;
-        runner.style.transform = `translate(-50%, -50%) translateY(${(safeValue * geometry.length).toFixed(2)}px)`;
-        lastValue = safeValue;
-      }
-
-      const percent = Math.round(safeValue * 100);
-      if (percent === lastPercent) return;
-      lastPercent = percent;
-
-      if (progressBarRef.current) {
-        progressBarRef.current.setAttribute(
-          "aria-valuenow",
-          String(percent)
-        );
-      }
-    };
-
-    const animate = () => {
-      if (targetDirty) {
-        motion.target = getTargetProgress();
-        targetDirty = false;
-      }
-      const difference = motion.target - motion.current;
-
-      if (prefersReducedMotion) {
-        motion.current = motion.target;
-      } else {
-        motion.current += difference * 0.12;
-      }
-
-      if (Math.abs(difference) < 0.0003) {
-        motion.current = motion.target;
-        paint(motion.current);
-        motion.raf = null;
+    function update() {
+      frame = null;
+      if (disposed) return;
+      if (root.hasAttribute('data-language-transition')) {
+        forceSync = true;
         return;
       }
-
-      paint(motion.current);
-      motion.raf = requestAnimationFrame(animate);
-    };
-
-    const requestProgressUpdate = () => {
-      // Scroll listeners schedule only; layout-sensitive viewport reads belong
-      // in the frame callback, never in the input event's critical path.
-      targetDirty = true;
-
-      if (motion.raf === null) {
-        motion.raf = requestAnimationFrame(animate);
+      const rows = rowRefs.current;
+      const trackRect = track.getBoundingClientRect();
+      const centers = rows.map(row => {
+        const rect = row?.getBoundingClientRect();
+        return rect ? rect.top + rect.height / 2 : NaN;
+      });
+      const first = centers[0];
+      const last = centers[journey.length - 1];
+      if (!Number.isFinite(first) || !Number.isFinite(last) || last <= first) return;
+      const start = first - trackRect.top;
+      const length = last - first;
+      const anchor = (viewport?.offsetTop || 0) + (viewport?.height || window.innerHeight) * .48;
+      const target = clamp((anchor - first) / length);
+      const changed = !Number.isFinite(lastStart) || Math.abs(start - lastStart) > .5 || Math.abs(length - lastLength) > .5;
+      if (changed) {
+        track.style.setProperty('--journey-rail-start', `${start}px`);
+        track.style.setProperty('--journey-rail-length', `${length}px`);
+        lastStart = start;
+        lastLength = length;
       }
-    };
-
-    const handleResize = () => {
-      viewportHeight = window.visualViewport?.height || window.innerHeight;
-      viewportOffset = window.visualViewport?.offsetTop || 0;
-      requestMeasureRail();
-      requestProgressUpdate();
-    };
-
-    measureRail();
-    motion.target = getTargetProgress();
-    motion.current = motion.target;
-    paint(motion.current);
-
-    window.addEventListener("scroll", requestProgressUpdate, {
-      passive: true,
-    });
-
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("orientationchange", handleResize);
-
-    const viewport = window.visualViewport;
-
-    viewport?.addEventListener("resize", handleResize, {
-      passive: true,
-    });
-
-    viewport?.addEventListener("scroll", handleResize, {
-      passive: true,
-    });
-
-    let resizeObserver;
-
-    if ("ResizeObserver" in window) {
-      resizeObserver = new ResizeObserver(() => {
-        requestMeasureRail();
-        requestProgressUpdate();
+      centers.forEach((center, index) => {
+        const node = progressNodeRefs.current[index];
+        if (!node || !Number.isFinite(center)) return;
+        const value = `${(clamp((center - first) / length) * 100).toFixed(5)}%`;
+        if (node.style.getPropertyValue('--node-position') !== value) node.style.setProperty('--node-position', value);
       });
-
-      resizeObserver.observe(track);
-      rowRefs.current.forEach((row) => {
-        if (row) resizeObserver.observe(row);
-      });
+      motion.target = target;
+      if (forceSync || changed || reduced.matches) motion.current = target;
+      else motion.current += (target - motion.current) * .12;
+      forceSync = false;
+      if (Math.abs(target - motion.current) < .0003) motion.current = target;
+      const progress = clamp(motion.current);
+      fill.style.transform = `translateX(-50%) scaleY(${progress.toFixed(5)})`;
+      runner.style.transform = `translate3d(-50%, -50%, 0) translateY(${(progress * lastLength).toFixed(2)}px)`;
+      const percent = Math.round(progress * 100);
+      if (percent !== lastPercent) {
+        progressBarRef.current?.setAttribute('aria-valuenow', String(percent));
+        lastPercent = percent;
+      }
+      if (motion.current !== target) schedule();
     }
 
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(() => {
-        if (!cancelled) {
-          requestMeasureRail();
-          requestProgressUpdate();
-        }
-      });
-    }
-
+    const onVisibility = () => { if (!document.hidden) sync(); };
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ['lang', 'dir', 'data-language-transition'] });
+    const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
+    [track, document.body, document.querySelector('.portfolio-content'), ...rowRefs.current].forEach(element => {
+      if (element) resizeObserver?.observe(element);
+    });
+    window.addEventListener('scroll', schedule, { passive: true, capture: true });
+    window.addEventListener('resize', sync);
+    window.addEventListener('orientationchange', sync);
+    window.addEventListener('pageshow', sync);
+    viewport?.addEventListener('scroll', schedule, { passive: true });
+    viewport?.addEventListener('resize', schedule, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+    reduced.addEventListener?.('change', sync);
+    document.fonts?.ready.then(() => { if (!disposed) sync(); });
+    schedule();
     return () => {
-      cancelled = true;
-
-      window.removeEventListener("scroll", requestProgressUpdate);
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("orientationchange", handleResize);
-
-      viewport?.removeEventListener("resize", handleResize);
-      viewport?.removeEventListener("scroll", handleResize);
-
+      disposed = true;
+      if (frame !== null) cancelAnimationFrame(frame);
+      observer.disconnect();
       resizeObserver?.disconnect();
-
-      if (geometryRaf !== null) {
-        cancelAnimationFrame(geometryRaf);
-      }
-
-      if (motion.raf !== null) {
-        cancelAnimationFrame(motion.raf);
-        motion.raf = null;
-      }
+      window.removeEventListener('scroll', schedule, true);
+      window.removeEventListener('resize', sync);
+      window.removeEventListener('orientationchange', sync);
+      window.removeEventListener('pageshow', sync);
+      viewport?.removeEventListener('scroll', schedule);
+      viewport?.removeEventListener('resize', schedule);
+      document.removeEventListener('visibilitychange', onVisibility);
+      reduced.removeEventListener?.('change', sync);
     };
-  }, []);
+  }, [language]);
 
   const activeJourney = journey[activeIndex];
 
@@ -528,7 +384,7 @@ function WorkJourney() {
     ).matches;
 
     target.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
+      behavior: reducedMotion ? "instant" : "smooth",
       block: "center",
     });
   };
