@@ -3386,3 +3386,39 @@
   .contact-redesign .contact-portrait-role { right:8px; left:auto; top:auto; bottom:10px; max-width:calc(100% - 16px); box-sizing:border-box; gap:6px; padding:7px 9px; font-size:clamp(9px,2.2vw,12px); line-height:1.5; transform:none; }
   .contact-redesign .contact-portrait-role svg { width:17px; height:17px; flex-shrink:0; }
 }
+
+
+/* Robot avatar only — no changes to the request wizard. */
+.contact-redesign .contact-robot,
+.contact-redesign .profile-image > .contact-robot {
+  width: 88%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 32% 20%, #fff 0%, #f2f3ef 38%, #d5dcda 72%, #a8b5b4 100%);
+  border: 1px solid #e4e9e6;
+  box-shadow: inset 0 1px 2px #fff, 0 2px 5px #173c3026;
+  animation: none;
+}
+.contact-redesign .contact-robot-face {
+  inset: 26% 10% 20%; border-radius: 38%;
+  background: linear-gradient(145deg,#303638,#14191c);
+  display: block;
+}
+.contact-redesign .contact-robot-face i {
+  position: absolute; top: 20%; width: 9%; height: 36%;
+  aspect-ratio: auto; border: 0; border-radius: 999px;
+  background: #c5ff35; box-shadow: 0 0 3px #c5ff3580;
+}
+.contact-redesign .contact-robot-face i:first-child { left: 29%; }
+.contact-redesign .contact-robot-face i:nth-child(2) { right: 29%; }
+.contact-redesign .contact-robot-mouth {
+  position: absolute; left: 38%; top: 65%; width: 24%; height: 15%;
+  border: 0; border-bottom: 1px solid #c5ff35; border-radius: 0 0 50% 50%;
+}
+.contact-redesign .contact-robot--listening .contact-robot-mouth { height: 5%; border-radius: 999px; background: #c5ff35; }
+.contact-redesign .contact-robot--thinking .contact-robot-mouth { left: 44%; width: 12%; height: 19%; border: 1px solid #c5ff35; border-radius: 50%; }
+.contact-redesign .contact-robot--thinking .contact-robot-face i { animation: contactRobotThink 1s ease-in-out infinite; }
+.contact-redesign .contact-robot--speaking .contact-robot-mouth { border: 0; border-radius: 50%; background: #c5ff35; animation: contactRobotTalk .32s ease-in-out 3 alternate; animation-fill-mode: none; }
+@keyframes contactRobotThink { 50% { opacity: .4; } }
+@keyframes contactRobotTalk { from { transform: scaleY(.35); } to { transform: scaleY(1.3); } }
+@media (prefers-reduced-motion: reduce) {
+  .contact-redesign .contact-robot-face i, .contact-redesign .contact-robot-mouth { animation: none !important; }
+}

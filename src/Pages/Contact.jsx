@@ -1043,7 +1043,7 @@ export default function Contact() {
         >
           <header className="chat-header">
             <div className="chat-profile">
-              <div className="profile-image"><ContactRobot/><span/></div>
+              <div className="profile-image"><ContactRobot state={typing || submitting ? "thinking" : input.trim() ? "listening" : "idle"}/><span/></div>
               <div>
                 <strong>{t("Portfolio Assistant")}</strong>
                 <span className="profile-status"><i/>{t("Guided project request")}</span>
@@ -1137,6 +1137,7 @@ export default function Contact() {
               <div key={message.id}>
                 <ChatMessage
                   message={message}
+                  speaking={!typing && message.from !== "user" && message.id === messages[messages.length - 1]?.id}
                   editing={
                     editingMessageId ===
                     message.id
@@ -1546,13 +1547,19 @@ export default function Contact() {
    MESSAGE
 ========================================================= */
 
-function ContactRobot() {
-  useLanguage();
-  return <span className="contact-robot" aria-hidden="true"><i className="contact-robot-ear left"/><i className="contact-robot-ear right"/><span className="contact-robot-face"><i/><i/></span></span>;
+function ContactRobot({ state = "idle", speaking = false }) {
+  return (
+    <span className={`contact-robot contact-robot--${state}${speaking ? " contact-robot--speaking" : ""}`} aria-hidden="true">
+      <span className="contact-robot-face">
+        <i/><i/><b className="contact-robot-mouth"/>
+      </span>
+    </span>
+  );
 }
 
 function ChatMessage({
   message,
+  speaking,
   editing,
   editValue,
   editError,
@@ -1575,7 +1582,7 @@ function ChatMessage({
     >
       {!isUser && (
         <div className="message-profile">
-          <ContactRobot/>
+          <ContactRobot speaking={speaking}/>
         </div>
       )}
 
@@ -1877,7 +1884,7 @@ function TypingMessage() {
   return (
     <div className="message-line message-line--bot typing-line">
       <div className="message-profile">
-        <ContactRobot/>
+        <ContactRobot state="thinking"/>
       </div>
 
       <div className="typing-message">

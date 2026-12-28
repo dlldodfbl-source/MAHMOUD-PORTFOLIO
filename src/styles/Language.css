@@ -64,3 +64,41 @@ html[lang="ar"] .hero-service-copy small { font-size:13px; line-height:1.9; }
 html[lang="ar"] .hero .hero-reveal-title { white-space:normal; font-family:Tahoma,Arial,sans-serif; font-size:clamp(24px,5.5cqi,40px); line-height:1.8; letter-spacing:normal; padding-block:10px 22px; }
 html[lang="ar"] .hero .hero-reveal-description { line-height:2; margin-top:22px; }
 html[lang="ar"] .hero .hero-reveal-cta { margin-top:28px; padding-block:12px; line-height:1.8; }
+
+/* Mobile & Tablet — Simple language transition screen */
+.language-portal-mobile {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: radial-gradient(
+    circle at center,
+    #243b40 0%,
+    #101b20 75%
+  );
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: auto;
+  touch-action: none;
+  will-change: opacity;
+  isolation: isolate;
+}
+
+.language-portal-mobile .language-portal-character {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(100px, 24vmin, 200px);
+  color: #d5e7e9;
+  transform: none;
+  animation: none;
+  transition: none;
+  text-shadow: 0 8px 40px #b4d6dc33;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .language-portal-mobile {
+    animation: none !important;
+    transition: none !important;
+  }
+}
