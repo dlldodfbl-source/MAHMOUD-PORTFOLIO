@@ -102,6 +102,8 @@
 .project-gallery .pg-slot-3 { --pg-x:60%; --pg-y:3%; --pg-angle:-18deg; --pg-scale:.76; --pg-z:-65px; z-index:2; }
 .project-gallery .pg-slot-4 { --pg-x:99%; --pg-y:7%; --pg-angle:-25deg; --pg-scale:.56; --pg-z:-130px; z-index:1; }
 .project-gallery .pg-cover-surface {
+  /* Keep native taps on the transformed anchor throughout child animations. */
+  pointer-events:none;
   position:relative; display:block; height:100%; width:100%;
   border:1px solid #51545e; border-radius:13px; padding:5px;
   background:linear-gradient(145deg,#343740,#111319 65%);

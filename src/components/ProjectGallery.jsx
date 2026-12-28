@@ -45,7 +45,8 @@ export default function ProjectGallery() {
   const pendingFlight = useRef(null);
   const runningFlights = useRef(new Map());
   const gesture = useRef(null);
-  const suppressClick = useRef(0);
+  // A drag stays suppressed until the next pointerdown, including delayed clicks.
+  const suppressClick = useRef(false);
   const pointerType = useRef(null);
   const current = projects[active];
 
@@ -178,7 +179,7 @@ export default function ProjectGallery() {
 
   function onPointerDown(event) {
     pointerType.current = event.pointerType;
-    suppressClick.current = 0;
+    suppressClick.current = false;
     if (event.pointerType === "mouse") return;
     gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
   }
@@ -191,19 +192,19 @@ export default function ProjectGallery() {
 
   function onPointerCancel() {
     gesture.current = null;
-    suppressClick.current = performance.now() + 350;
+    suppressClick.current = true;
   }
 
   function onPointerUp(event) {
     const start = gesture.current;
-    gesture.current = null;
     if (!start || start.id !== event.pointerId) return;
+    gesture.current = null;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     // A short drag, vertical scroll, or drag back to its origin is not a tap.
-    if (start.moved || Math.hypot(dx, dy) > 10) suppressClick.current = performance.now() + 350;
+    if (start.moved || Math.hypot(dx, dy) > 10) suppressClick.current = true;
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
-    suppressClick.current = performance.now() + 350;
+    suppressClick.current = true;
     select(active + (dx < 0 ? 1 : -1));
   }
 
@@ -243,12 +244,14 @@ export default function ProjectGallery() {
                     }
                   }}
                   onClick={event => {
-                    if (performance.now() < suppressClick.current && event.detail !== 0) {
+                    if (suppressClick.current && event.detail !== 0) {
                       event.preventDefault();
                       return;
                     }
-                    const touch = (event.nativeEvent.pointerType || pointerType.current) === "touch"
-                      || (event.nativeEvent.pointerType || pointerType.current) === "pen";
+                    // WebKit can label a touch-generated click as "mouse". The
+                    // initiating pointer is authoritative for this gesture.
+                    const input = pointerType.current || event.nativeEvent.pointerType;
+                    const touch = input === "touch" || input === "pen";
                     if (slot !== 0 && !touch && event.detail !== 0) {
                       event.preventDefault();
                       select(index);
